@@ -1,127 +1,135 @@
 ---
-const projects = [
+const categories = [
   {
-    id: 1,
-    title: 'Proyecto Web',
-    category: 'WEB',
-    categoryColor: 'var(--color-cyan)',
-    image: '/trabajos/23.png',
-    url: 'https://instagram.com/mediadesign.ar',
-    featured: true,
+    id: 'WEB',
+    label: 'WEB',
+    color: '#2fe4ff',
+    cardWidth: '340px',
+    projects: [
+      { id: 1, title: 'Proyecto Web', image: '/trabajos/23.png', url: 'https://instagram.com/mediadesign.ar' },
+      { id: 2, title: 'Landing Page', image: '/trabajos/21.png', url: 'https://instagram.com/mediadesign.ar' },
+    ]
   },
   {
-    id: 2,
-    title: 'Identidad Visual',
-    category: 'BRANDING',
-    categoryColor: 'var(--color-magenta)',
-    image: '/trabajos/19.png',
-    url: 'https://instagram.com/mediadesign.ar',
+    id: 'REDES',
+    label: 'REDES SOCIALES',
+    color: '#ff3ad8',
+    cardWidth: '200px',
+    projects: [
+      { id: 3, title: 'Campaña Social', image: '/trabajos/20.png', url: 'https://instagram.com/mediadesign.ar' },
+      { id: 4, title: 'Contenido Digital', image: '/trabajos/22.png', url: 'https://instagram.com/mediadesign.ar' },
+    ]
   },
   {
-    id: 3,
-    title: 'Campaña Social',
-    category: 'REDES',
-    categoryColor: 'var(--color-purple)',
-    image: '/trabajos/20.png',
-    displayCategory: 'PROYECTOS INSTITUCIONALES',
-    url: 'https://instagram.com/mediadesign.ar',
+    id: 'AUDIOVISUAL',
+    label: 'AUDIOVISUAL',
+    color: '#9d5cff',
+    cardWidth: '160px',
+    projects: [
+      { id: 5, title: 'Video Corporativo', video: '/trabajos/videoinsti.mp4', url: 'https://instagram.com/mediadesign.ar' },
+    ]
   },
   {
-    id: 4,
-    title: 'Video Corporativo',
-    category: 'AUDIOVISUAL',
-    categoryColor: 'var(--color-cyan)',
-    video: '/trabajos/videoinsti.mp4',
-    url: 'https://instagram.com/mediadesign.ar',
-  },
-  {
-    id: 5,
-    title: 'Landing Page',
-    category: 'WEB',
-    categoryColor: 'var(--color-magenta)',
-    image: '/trabajos/21.png',
-    url: 'https://instagram.com/mediadesign.ar',
-  },
-  {
-    id: 6,
-    title: 'Contenido Digital',
-    category: 'REDES',
-    categoryColor: 'var(--color-purple)',
-    image: '/trabajos/22.png',
-    url: 'https://instagram.com/mediadesign.ar',
+    id: 'BRANDING',
+    label: 'BRANDING',
+    color: '#2fe4ff',
+    cardWidth: '200px',
+    projects: [
+      { id: 6, title: 'Identidad Visual', image: '/trabajos/19.png', url: 'https://instagram.com/mediadesign.ar' },
+    ]
   },
 ];
-
-const filters = ['TODOS', 'WEB', 'BRANDING', 'REDES', 'AUDIOVISUAL'];
 ---
 
 <section id="portfolio" class="section-padding portfolio-section">
   <div class="container">
 
-    <div class="section-header section-header--split" data-reveal>
-      <div>
-        <span class="section-kicker">// 02 — PROYECTOS</span>
-        <h2 class="section-title">TRABAJOS<br>RECIENTES</h2>
-      </div>
-
-      <div class="portfolio-filters" id="portfolio-filters" role="group" aria-label="Filtrar proyectos">
-        {filters.map((f, idx) => (
-          <button
-            type="button"
-            class={`filter-chip${idx === 0 ? ' is-active' : ''}`}
-            data-filter={f}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
+    <div class="section-header" data-reveal>
+      <span class="section-kicker">// 02 — PROYECTOS</span>
+      <h2 class="section-title">TRABAJOS<br>RECIENTES</h2>
     </div>
 
-    <div class="portfolio-grid" id="portfolio-grid">
-      {projects.map((p, idx) => (
-        <a
-          href={p.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class={`project-card${p.featured ? ' project-card--featured' : ''}`}
-          data-category={p.category}
-          data-reveal
-          data-reveal-delay={String((idx % 6) + 1)}
-          style={`--project-color: ${p.categoryColor}`}
-        >
-          <div class="project-image">
-            {p.video ? (
-              <video
-                class="project-image__media project-image__video"
-                src={p.video}
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                aria-label={`Video: ${p.title}`}
-              />
-            ) : (
-              <img
-                src={p.image}
-                alt={p.title}
-                class="project-image__media"
-                loading="lazy"
-                decoding="async"
-                width="800"
-                height="600"
-              />
-            )}
-            <div class="project-overlay">
-              <span class="project-overlay__cta">VER PROYECTO →</span>
+    <div class="portfolio-categories">
+      {categories.map((cat) => (
+        <div class="category-row">
+          <div class="category-header">
+            <h3 class="category-name" style={`color: ${cat.color}`}>
+              {cat.label}
+            </h3>
+            <a href="#" class="category-view-all">
+              Ver todos →
+            </a>
+          </div>
+          
+          <div class="carousel-container">
+            <button
+              type="button"
+              class="carousel-btn carousel-btn--prev"
+              data-track={cat.id}
+              aria-label={`Anterior - ${cat.label}`}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            
+            <div class="carousel-track" id={`track-${cat.id}`} style={`--card-width: ${cat.cardWidth}`}>
+              {cat.projects.map((project) => (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="carousel-card"
+                >
+                  <div class="carousel-card__media">
+                    {('video' in project) ? (
+                      <video
+                        src={(project as any).video}
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        class="carousel-card__video"
+                        aria-label={`Video: ${project.title}`}
+                      />
+                    ) : ('image' in project) ? (
+                      <img
+                        src={(project as any).image}
+                        alt={project.title}
+                        class="carousel-card__img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div class="carousel-card__placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="2"/>
+                          <circle cx="8.5" cy="8.5" r="1.5"/>
+                          <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span class="carousel-card__placeholder-text">TODO: imagen</span>
+                      </div>
+                    )}
+                  </div>
+                  <div class="carousel-card__title">
+                    {project.title}
+                  </div>
+                </a>
+              ))}
             </div>
+            
+            <button
+              type="button"
+              class="carousel-btn carousel-btn--next"
+              data-track={cat.id}
+              aria-label={`Siguiente - ${cat.label}`}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
           </div>
-          <div class="project-body">
-            <span class="project-category">
-              {p.displayCategory ?? p.category}
-            </span>
-            <h3 class="project-title">{p.title}</h3>
-          </div>
-        </a>
+        </div>
       ))}
     </div>
 
@@ -129,38 +137,45 @@ const filters = ['TODOS', 'WEB', 'BRANDING', 'REDES', 'AUDIOVISUAL'];
 </section>
 
 <script>
-  const grid = document.getElementById('portfolio-grid');
-  const filtersEl = document.getElementById('portfolio-filters');
-
-  filtersEl?.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest('.filter-chip') as HTMLButtonElement | null;
-    if (!btn) return;
-
-    const selected = btn.dataset.filter ?? 'TODOS';
-
-    filtersEl.querySelectorAll('.filter-chip').forEach((chip) => {
-      chip.classList.toggle('is-active', chip === btn);
+  // Navegación de carruseles
+  const carouselBtns = document.querySelectorAll('.carousel-btn');
+  
+  carouselBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const trackId = (btn as any).dataset.track;
+      const track = document.getElementById(`track-${trackId}`);
+      if (!track) return;
+      
+      const isPrev = btn.classList.contains('carousel-btn--prev');
+      const scrollAmount = isPrev ? -300 : 300;
+      
+      track.scrollBy({
+        left: scrollAmount,
+        behavior: 'smooth'
+      });
     });
-
-    grid?.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
-      const category = card.dataset.category ?? '';
-      const match = selected === 'TODOS' || category === selected;
-      card.style.display = match ? '' : 'none';
+  });
+  
+  // Auto-play de videos al hacer hover
+  const videoCards = document.querySelectorAll('.carousel-card');
+  videoCards.forEach((card) => {
+    const video = card.querySelector('video');
+    if (!video) return;
+    
+    card.addEventListener('mouseenter', () => {
+      video.play().catch(() => {});
+    });
+    
+    card.addEventListener('mouseleave', () => {
+      video.pause();
+      video.currentTime = 0;
     });
   });
 </script>
 
 <style>
-  .portfolio-filters {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  @media (max-width: 640px) {
-    .portfolio-filters {
-      justify-content: center;
-      width: 100%;
-    }
+  /* Estilos locales mínimos - los principales están en global.css */
+  .portfolio-categories {
+    margin-top: 48px;
   }
 </style>

@@ -327,142 +327,144 @@ textarea:focus-visible {
 [data-reveal-delay="6"] { transition-delay: 0.48s; }
 
 /* ========================================
-   FILTER CHIPS
+   PORTFOLIO - CAROUSELS
    ======================================== */
 
-.filter-chip {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  color: var(--color-nav);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 9px 18px;
-  border-radius: 24px;
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--font-body);
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+.category-row {
+  margin-bottom: 48px;
 }
 
-.filter-chip:hover,
-.filter-chip:focus-visible {
-  border-color: var(--color-cyan);
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.category-name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.category-view-all {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #9aa0ad;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.category-view-all:hover {
   color: var(--color-cyan);
 }
 
-.filter-chip.is-active {
-  color: var(--color-bg);
-  background: var(--brand-gradient);
-  border: none;
-}
-
-/* ========================================
-   PORTFOLIO
-   ======================================== */
-
-.portfolio-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 280px;
-  gap: 22px;
-}
-
-.project-card {
+.carousel-container {
   position: relative;
-  display: block;
-  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex: 1;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-card {
+  flex-shrink: 0;
+  width: var(--card-width, 340px);
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  background: var(--color-card-alt);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0c0c12;
   text-decoration: none;
-  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
-  will-change: transform;
+  transition: border-color 0.25s ease;
+  display: block;
 }
 
-.project-card:hover,
-.project-card:focus-visible {
-  border-color: var(--border-hover);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
+.carousel-card:hover,
+.carousel-card:focus-visible {
+  border-color: rgba(47, 228, 255, 0.4);
 }
 
-.project-card--featured {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-
-.project-image {
+.carousel-card__media {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 280px;
   background: linear-gradient(160deg, var(--color-surface), var(--color-card-to));
   overflow: hidden;
 }
 
-.project-card--featured .project-image {
-  min-height: 420px;
-}
-
-.project-image__media {
+.carousel-card__img,
+.carousel-card__video {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
-  transition: transform 0.45s ease;
 }
 
-.project-card:hover .project-image__media,
-.project-card:focus-visible .project-image__media {
-  transform: scale(1.06);
+.carousel-card__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.3);
+  gap: 12px;
 }
 
-.project-overlay {
-  position: absolute;
-  inset: 0;
+.carousel-card__placeholder-text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.carousel-card__title {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-white);
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+.carousel-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(to top, rgba(7, 7, 11, 0.85), rgba(7, 7, 11, 0.15));
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
 }
 
-.project-card:hover .project-overlay,
-.project-card:focus-visible .project-overlay {
-  opacity: 1;
+.carousel-btn:hover {
+  background: rgba(47, 228, 255, 0.15);
+  border-color: rgba(47, 228, 255, 0.4);
+  color: var(--color-cyan);
 }
 
-.project-overlay__cta {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--color-white);
-  padding: 12px 22px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-cyan);
-  background: rgba(47, 228, 255, 0.12);
-  font-family: var(--font-body);
-}
-
-.project-body {
-  padding: 18px 20px;
-}
-
-.project-category {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  font-family: var(--font-body);
-  color: var(--project-color, var(--color-cyan));
-}
-
-.project-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--color-white);
-  margin-top: 7px;
-  font-family: var(--font-body);
+.carousel-btn:active {
+  transform: scale(0.95);
 }
 
 /* ========================================
@@ -585,18 +587,8 @@ textarea:focus-visible {
   .section-padding { padding: 64px 0; }
   .header-inner { padding: 16px 32px; }
 
-  .portfolio-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .project-card--featured {
-    grid-column: span 2;
-    grid-row: span 1;
-  }
-
-  .project-card--featured .project-image {
-    min-height: 320px;
-    height: 320px;
+  .carousel-card {
+    width: calc(var(--card-width) * 0.8);
   }
 
   .team-block { margin-top: 56px; }
@@ -607,18 +599,16 @@ textarea:focus-visible {
   .section-padding { padding: 48px 0; }
   .header-inner { padding: 14px 20px; }
 
-  .portfolio-grid {
-    grid-template-columns: 1fr;
+  .carousel-btn {
+    display: none;
   }
-
-  .project-card--featured {
-    grid-column: span 1;
+  
+  .carousel-card {
+    width: calc(var(--card-width) * 0.8);
   }
-
-  .project-image,
-  .project-card--featured .project-image {
-    height: 220px;
-    min-height: 220px;
+  
+  .category-row {
+    margin-bottom: 36px;
   }
 
   .stats-grid {
