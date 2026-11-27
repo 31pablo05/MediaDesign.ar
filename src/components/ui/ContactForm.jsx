@@ -1,55 +1,42 @@
 import { useState } from 'react';
+import { waLink } from '../../data/site.js';
 
+// Si en Vercel cargás PUBLIC_CONTACT_FORM_URL (ej: Formspree), el form envía ahí.
+// Si no, arma el mensaje y abre WhatsApp. Nunca queda "roto".
 const FORM_ENDPOINT = import.meta.env.PUBLIC_CONTACT_FORM_URL;
 
-const inputStyle = {
-  fontFamily: "'Chakra Petch', sans-serif",
-  fontSize: 15,
-  color: 'var(--color-white)',
-  background: 'var(--color-bg-deep)',
-  border: '1px solid rgba(255,255,255,.12)',
-  borderRadius: 8,
-  padding: '13px 14px',
-  outline: 'none',
-  width: '100%',
-  transition: 'border-color .2s, box-shadow .2s',
-};
+const SERVICIOS = [
+  'Redes sociales',
+  'Contenido (fotos, video, reels)',
+  'Branding y diseño gráfico',
+  'Web / landing / tienda online',
+  'Plan Starter',
+  'Todavía no sé, quiero asesoramiento',
+];
 
-const labelStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 7,
-  fontSize: 12,
-  fontWeight: 600,
-  letterSpacing: '1.5px',
-  color: 'var(--color-muted)',
-  fontFamily: "'Chakra Petch', sans-serif",
-};
+const inicial = { nombre: '', email: '', servicio: SERVICIOS[0], mensaje: '' };
 
-const errorStyle = {
-  fontSize: 11,
-  color: 'var(--color-magenta)',
-  marginTop: 3,
-  fontFamily: "'Chakra Petch', sans-serif",
-};
+const fieldClass =
+  'w-full rounded-xl border-2 border-ink/15 bg-paper px-4 py-3.5 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy';
 
 export default function ContactForm() {
-  const [form, setForm] = useState({ nombre: '', email: '', servicio: 'Diseño web', mensaje: '' });
+  const [form, setForm] = useState(inicial);
   const [errors, setErrors] = useState({});
-  const [sent, setSent] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [estado, setEstado] = useState('idle'); // idle | sending | sent | error
 
   const validate = () => {
     const e = {};
-    if (!form.nombre.trim()) e.nombre = 'El nombre es requerido.';
-    if (!form.email.trim()) {
-      e.email = 'El email es requerido.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      e.email = 'Ingresá un email válido.';
+    if (!form.nombre.trim()) e.nombre = 'Contanos tu nombre.';
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      e.email = 'Revisá el email.';
     }
-    if (!form.mensaje.trim()) e.mensaje = 'El mensaje es requerido.';
+    if (!form.mensaje.trim()) e.mensaje = 'Escribinos qué necesitás.';
     return e;
+  };
+
+  const handleChange = (field, value) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    if (errors[field]) setErrors(({ [field]: _, ...rest }) => rest);
   };
 
   const handleSubmit = async (e) => {
@@ -60,192 +47,116 @@ export default function ContactForm() {
       return;
     }
 
-    setErrors({});
-    setSubmitError('');
-    setSending(true);
+    if (!FORM_ENDPOINT) {
+      const texto =
+        `Hola Media Design! Soy ${form.nombre}.\n` +
+        `Me interesa: ${form.servicio}.\n\n${form.mensaje}` +
+        (form.email ? `\n\nMi email: ${form.email}` : '');
+      window.open(waLink(texto), '_blank', 'noopener');
+      setEstado('sent');
+      setForm(inicial);
+      return;
+    }
 
+    setEstado('sending');
     try {
-      if (FORM_ENDPOINT) {
-        const response = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: form.nombre,
-            email: form.email,
-            service: form.servicio,
-            message: form.mensaje,
-            _subject: `Nuevo contacto — ${form.servicio}`,
-          }),
-        });
-
-        if (!response.ok) throw new Error('No se pudo enviar el mensaje.');
-      } else {
-        const body = encodeURIComponent(
-          `Nombre: ${form.nombre}\nEmail: ${form.email}\nServicio: ${form.servicio}\n\n${form.mensaje}`
-        );
-        window.location.href = `mailto:contacto@mediadesign.ar?subject=${encodeURIComponent(`Consulta — ${form.servicio}`)}&body=${body}`;
-      }
-
-      setSent(true);
-      setForm({ nombre: '', email: '', servicio: 'Diseño web', mensaje: '' });
-      setTimeout(() => setSent(false), 4000);
-    } catch {
-      setSubmitError('Hubo un error al enviar. Escribinos por WhatsApp o Instagram.');
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const handleChange = (field, value) => {
-    setForm((f) => ({ ...f, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: form.nombre,
+          email: form.email,
+          service: form.servicio,
+          message: form.mensaje,
+          _subject: `Nuevo contacto — ${form.servicio}`,
+        }),
       });
+      if (!res.ok) throw new Error();
+      setEstado('sent');
+      setForm(inicial);
+    } catch {
+      setEstado('error');
     }
-  };
-
-  const focusBorder = (target) => {
-    target.style.borderColor = 'var(--color-cyan)';
-    target.style.boxShadow = '0 0 0 2px rgba(47,228,255,.2)';
-  };
-
-  const blurBorder = (target, field) => {
-    target.style.borderColor = errors[field] ? 'var(--color-magenta)' : 'rgba(255,255,255,.12)';
-    target.style.boxShadow = 'none';
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="contact-form">
-      <div className="contact-form__row">
-        <label style={labelStyle}>
-          NOMBRE
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-[0_30px_60px_-40px_rgba(11,11,15,.45)] md:p-8"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="flex flex-col gap-2 text-sm font-bold">
+          Nombre
           <input
             type="text"
+            name="nombre"
+            autoComplete="name"
             placeholder="Tu nombre"
             value={form.nombre}
-            onChange={(ev) => handleChange('nombre', ev.target.value)}
-            style={{ ...inputStyle, borderColor: errors.nombre ? 'var(--color-magenta)' : 'rgba(255,255,255,.12)' }}
-            onFocus={(ev) => focusBorder(ev.target)}
-            onBlur={(ev) => blurBorder(ev.target, 'nombre')}
-            aria-invalid={!!errors.nombre}
+            onChange={(e) => handleChange('nombre', e.target.value)}
+            aria-invalid={Boolean(errors.nombre)}
+            className={fieldClass}
           />
-          {errors.nombre && <span style={errorStyle}>{errors.nombre}</span>}
+          {errors.nombre && <span className="text-[13px] font-semibold text-[#b0007a]">{errors.nombre}</span>}
         </label>
-        <label style={labelStyle}>
-          EMAIL
+
+        <label className="flex flex-col gap-2 text-sm font-bold">
+          Email <span className="sr-only">(opcional)</span>
           <input
             type="email"
-            placeholder="tu@email.com"
+            name="email"
+            autoComplete="email"
+            placeholder="tu@email.com (opcional)"
             value={form.email}
-            onChange={(ev) => handleChange('email', ev.target.value)}
-            style={{ ...inputStyle, borderColor: errors.email ? 'var(--color-magenta)' : 'rgba(255,255,255,.12)' }}
-            onFocus={(ev) => focusBorder(ev.target)}
-            onBlur={(ev) => blurBorder(ev.target, 'email')}
-            aria-invalid={!!errors.email}
+            onChange={(e) => handleChange('email', e.target.value)}
+            aria-invalid={Boolean(errors.email)}
+            className={fieldClass}
           />
-          {errors.email && <span style={errorStyle}>{errors.email}</span>}
+          {errors.email && <span className="text-[13px] font-semibold text-[#b0007a]">{errors.email}</span>}
         </label>
       </div>
 
-      <label style={labelStyle}>
-        SERVICIO
+      <label className="flex flex-col gap-2 text-sm font-bold">
+        ¿Qué necesitás?
         <select
+          name="servicio"
           value={form.servicio}
-          onChange={(ev) => handleChange('servicio', ev.target.value)}
-          style={{ ...inputStyle, appearance: 'none', cursor: 'pointer' }}
-          onFocus={(ev) => focusBorder(ev.target)}
-          onBlur={(ev) => blurBorder(ev.target, 'servicio')}
+          onChange={(e) => handleChange('servicio', e.target.value)}
+          className={fieldClass}
         >
-          <option>Diseño web</option>
-          <option>Landing Page</option>
-          <option>Tienda Online</option>
-          <option>Gestión de Redes</option>
-          <option>Diseño Gráfico</option>
-          <option>Branding</option>
-          <option>Contenido Audiovisual</option>
+          {SERVICIOS.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
       </label>
 
-      <label style={labelStyle}>
-        MENSAJE
+      <label className="flex flex-col gap-2 text-sm font-bold">
+        Mensaje
         <textarea
+          name="mensaje"
           rows={4}
-          placeholder="Contanos sobre tu proyecto..."
+          placeholder="Contanos sobre tu negocio y tu idea…"
           value={form.mensaje}
-          onChange={(ev) => handleChange('mensaje', ev.target.value)}
-          style={{
-            ...inputStyle,
-            resize: 'vertical',
-            borderColor: errors.mensaje ? 'var(--color-magenta)' : 'rgba(255,255,255,.12)',
-          }}
-          onFocus={(ev) => focusBorder(ev.target)}
-          onBlur={(ev) => blurBorder(ev.target, 'mensaje')}
-          aria-invalid={!!errors.mensaje}
+          onChange={(e) => handleChange('mensaje', e.target.value)}
+          aria-invalid={Boolean(errors.mensaje)}
+          className={`${fieldClass} resize-y`}
         />
-        {errors.mensaje && <span style={errorStyle}>{errors.mensaje}</span>}
+        {errors.mensaje && <span className="text-[13px] font-semibold text-[#b0007a]">{errors.mensaje}</span>}
       </label>
 
-      {submitError && (
-        <p role="alert" style={{ ...errorStyle, fontSize: 13, marginTop: 4 }}>{submitError}</p>
-      )}
-
-      <button type="submit" disabled={sending} className="contact-form__submit">
-        {sent ? '¡MENSAJE ENVIADO! ✦' : sending ? 'ENVIANDO...' : 'ENVIAR MENSAJE'}
+      <button
+        type="submit"
+        disabled={estado === 'sending'}
+        className="rounded-full bg-ink px-6 py-4 text-base font-bold text-paper transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+      >
+        {estado === 'sending' ? 'Enviando…' : FORM_ENDPOINT ? 'Enviar mensaje' : 'Enviar por WhatsApp'}
       </button>
 
-      {!FORM_ENDPOINT && (
-        <p style={{ fontSize: 12, color: 'var(--color-dim)', textAlign: 'center', marginTop: 4 }}>
-          Sin backend configurado: se abrirá tu cliente de correo.
-        </p>
-      )}
-
-      <style>{`
-        .contact-form {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          padding: 32px;
-          border-radius: 14px;
-          background: linear-gradient(160deg, var(--color-surface), var(--color-card-to));
-          border: 1px solid rgba(255,255,255,.08);
-          box-shadow: var(--shadow-form);
-        }
-        .contact-form__row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px;
-        }
-        .contact-form__submit {
-          margin-top: 6px;
-          font-family: 'Chakra Petch', sans-serif;
-          font-size: 14px;
-          font-weight: 700;
-          letter-spacing: 2px;
-          color: #fff;
-          border: none;
-          cursor: pointer;
-          padding: 16px;
-          border-radius: 30px;
-          background: linear-gradient(100deg, var(--color-cyan), var(--color-purple), var(--color-magenta));
-          box-shadow: 0 8px 26px rgba(157,92,255,.45);
-          transition: filter .2s, opacity .2s;
-        }
-        .contact-form__submit:hover:not(:disabled) { filter: brightness(1.1); }
-        .contact-form__submit:disabled { opacity: .7; cursor: wait; }
-        .contact-form__submit.sent {
-          background: linear-gradient(100deg, var(--color-green), var(--color-cyan));
-        }
-        @media (max-width: 640px) {
-          .contact-form { padding: 24px 20px; }
-          .contact-form__row { grid-template-columns: 1fr; }
-        }
-      `}</style>
+      <p aria-live="polite" className="min-h-5 text-center text-sm font-semibold">
+        {estado === 'sent' && '¡Listo! Te respondemos en menos de 24 horas.'}
+        {estado === 'error' && 'No se pudo enviar. Escribinos por WhatsApp o Instagram.'}
+      </p>
     </form>
   );
 }

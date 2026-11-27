@@ -4,7 +4,7 @@ import '../styles/global.css';
 const {
   title,
   description,
-  ogImage = '/logosinfondo.png',
+  ogImage = '/og-media-design.jpg',
 } = Astro.props;
 
 const siteUrl = Astro.site?.href ?? 'https://mediadesign.ar';
@@ -16,34 +16,33 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title} | Media Design</title>
+  <title>{title} | Estudio Digital Integral</title>
   <meta name="description" content={description}>
+  <meta name="theme-color" content="#f4f2ed">
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/logosinfondo.png">
+  <link rel="apple-touch-icon" href="/logo-media-design.png">
+
+  <!-- Fuentes autoalojadas: precargamos las que se ven arriba de todo -->
+  <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
-  <meta property="og:title" content={`${title} | Media Design`}>
+  <meta property="og:title" content={`${title} | Estudio Digital Integral`}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={ogImageUrl}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={`${title} | Media Design`}>
+  <meta name="twitter:title" content={`${title} | Estudio Digital Integral`}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={ogImageUrl}>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<body class="bg-paper text-ink font-sans">
+  <!-- Defs SVG reutilizables (el blog todavía usa #rough) -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
     <defs>
-      <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2fe4ff"/>
-        <stop offset="0.5" stop-color="#9d5cff"/>
-        <stop offset="1" stop-color="#ff3ad8"/>
-      </linearGradient>
       <filter id="rough">
         <feTurbulence type="fractalNoise" baseFrequency="0.012 0.16" numOctaves="2" result="n"/>
         <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
@@ -54,11 +53,13 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
   <slot />
 
   <script>
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Aparición suave de bloques al hacer scroll
     function initScrollReveal() {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const elements = document.querySelectorAll('[data-reveal]');
 
-      if (prefersReduced) {
+      if (prefersReduced || !('IntersectionObserver' in window)) {
         elements.forEach((el) => el.classList.add('is-visible'));
         return;
       }
@@ -78,55 +79,12 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
       elements.forEach((el) => observer.observe(el));
     }
 
-    function initCountUp() {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const counters = document.querySelectorAll('[data-count]');
-
-      const animate = (el) => {
-        const target = Number(el.dataset.count ?? 0);
-        const suffix = el.dataset.suffix ?? '';
-        const duration = 1400;
-        const start = performance.now();
-
-        const tick = (now) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          el.textContent = `${Math.round(target * eased)}${suffix}`;
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-
-        requestAnimationFrame(tick);
-      };
-
-      if (prefersReduced) {
-        counters.forEach((el) => {
-          el.textContent = `${el.dataset.count}${el.dataset.suffix ?? ''}`;
-        });
-        return;
-      }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              animate(entry.target);
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.4 }
-      );
-
-      counters.forEach((el) => observer.observe(el));
-    }
-
-    function initPortfolioVideos() {
-      const videos = document.querySelectorAll('.project-image__video');
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Videos con data-autoplay: se reproducen solo cuando están en pantalla
+    function initAutoplayVideos() {
+      const videos = document.querySelectorAll('video[data-autoplay]');
 
       videos.forEach((video) => {
         if (prefersReduced) {
-          video.removeAttribute('autoplay');
           video.pause();
           return;
         }
@@ -141,7 +99,7 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
               }
             });
           },
-          { threshold: 0.35 }
+          { threshold: 0.3 }
         );
 
         observer.observe(video);
@@ -149,8 +107,7 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
     }
 
     initScrollReveal();
-    initCountUp();
-    initPortfolioVideos();
+    initAutoplayVideos();
   </script>
 </body>
 </html>

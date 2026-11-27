@@ -1,63 +1,140 @@
 ---
-import ServiceCard from '../ui/ServiceCard.astro';
+// Servicios en formato bento: cada bloque muestra trabajo real adentro.
+const placas = [
+  { src: '/trabajos/nura-patagonia.webp', alt: 'Placa para Nura Patagonia' },
+  { src: '/trabajos/clinica-santa-maria.webp', alt: 'Placa para Clínica y Maternidad Santa María' },
+  { src: '/trabajos/independiente-placa.webp', alt: 'Placa para Club Atlético Independiente de Trelew' },
+];
 ---
 
-<section id="servicios" class="section-padding" style="background:var(--color-bg);">
-  <div class="container">
+<section id="servicios" class="mx-auto max-w-[1280px] px-5 pb-24 md:px-8 md:pb-28" aria-labelledby="servicios-titulo">
+  <h2 id="servicios-titulo" class="sr-only">Servicios</h2>
 
-    <div class="section-header section-header--center" data-reveal>
-      <span class="section-kicker">// 01 — SERVICIOS</span>
-      <h2 class="section-title section-title--center">
-        SOLUCIONES CREATIVAS<br>PARA TU MARCA.
-      </h2>
-    </div>
+  <div class="grid grid-cols-12 gap-4 md:auto-rows-[290px]">
 
-    <div class="row-3">
-      <div class="wrap" data-reveal data-reveal-delay="1"><ServiceCard icon="web" title="DISEÑO WEB" description="Sitios modernos, rápidos y adaptados a tu marca." /></div>
-      <div class="wrap" data-reveal data-reveal-delay="2"><ServiceCard icon="landing" title="LANDING PAGES" description="Páginas de aterrizaje optimizadas para conversión." /></div>
-      <div class="wrap" data-reveal data-reveal-delay="3"><ServiceCard icon="ecommerce" title="TIENDAS ONLINE" description="E-commerce funcional y atractivo para vender más." /></div>
-    </div>
+    <!-- CONTENIDO: teléfono con reel real -->
+    <article
+      class="col-span-12 flex min-h-[560px] flex-col items-center justify-between gap-6 rounded-3xl bg-cyan p-6 md:col-span-6 md:row-span-2 md:min-h-0 lg:col-span-4"
+      data-reveal
+    >
+      <p class="kicker self-start">Contenido · reels, placas y sesiones</p>
+      <div class="w-[200px] overflow-hidden rounded-[34px] border-[9px] border-ink bg-ink shadow-[0_24px_40px_-20px_rgba(11,11,15,.6)] xl:w-[220px]">
+        <video
+          class="block aspect-[9/16] w-full object-cover"
+          src="/trabajos/reel-institucional.mp4"
+          poster="/trabajos/reel-institucional-poster.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          data-autoplay
+          aria-label="Reel editado para Instituto Médico del Sur"
+        ></video>
+      </div>
+      <h3 class="self-start text-xl font-bold leading-snug">Reels que frenan el scroll.</h3>
+    </article>
 
-    <div class="row-4">
-      <div data-reveal data-reveal-delay="1"><ServiceCard icon="redes" title="GESTIÓN DE REDES" description="Estrategia, contenido y gestión de redes sociales." /></div>
-      <div data-reveal data-reveal-delay="2"><ServiceCard icon="grafico" title="DISEÑO GRÁFICO" description="Piezas visuales que comunican tu mensaje." /></div>
-      <div data-reveal data-reveal-delay="3"><ServiceCard icon="branding" title="BRANDING" description="Identidad visual y posicionamiento de marca." /></div>
-      <div data-reveal data-reveal-delay="4"><ServiceCard icon="audiovisual" title="CONTENIDO AUDIOVISUAL" description="Videos, reels y producciones de alto impacto." /></div>
-    </div>
+    <!-- WEB: navegador con sitio real -->
+    <article
+      class="col-span-12 flex min-h-[320px] flex-col justify-between gap-5 overflow-hidden rounded-3xl bg-mist p-6 pb-0 md:col-span-6 lg:col-span-8"
+      data-reveal
+      data-reveal-delay="1"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="kicker">Web</p>
+          <h3 class="mt-2 text-2xl font-extrabold leading-tight tracking-tight md:text-[26px]">Sitios, landing pages y tiendas online.</h3>
+        </div>
+        <span class="kicker hidden shrink-0 rounded-full bg-white px-3 py-2 sm:inline-block">Rápidas y a medida</span>
+      </div>
+      <div class="min-h-[150px] flex-1 overflow-hidden rounded-t-2xl bg-white shadow-[0_-1px_0_rgba(11,11,15,.08)]">
+        <div class="flex gap-1.5 px-3 py-2.5" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full bg-magenta"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-cyan"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-navy"></span>
+        </div>
+        <img
+          src="/trabajos/vete-a-la-cima-web.webp"
+          alt="Sitio web de Vete a la Cima"
+          width="1600"
+          height="769"
+          loading="lazy"
+          decoding="async"
+          class="block w-full"
+        />
+      </div>
+    </article>
 
+    <!-- REDES -->
+    <article
+      class="col-span-12 flex min-h-[260px] flex-col justify-between rounded-3xl bg-magenta p-6 sm:col-span-6 lg:col-span-4"
+      data-reveal
+      data-reveal-delay="2"
+    >
+      <p class="kicker">Redes sociales</p>
+      <h3 class="text-3xl font-extrabold leading-none tracking-tight md:text-[34px]">Planificamos, publicamos y respondemos por vos.</h3>
+    </article>
+
+    <!-- SESIONES -->
+    <article
+      class="col-span-12 flex min-h-[260px] flex-col justify-between rounded-3xl bg-navy p-6 text-white sm:col-span-6 lg:col-span-4"
+      data-reveal
+      data-reveal-delay="3"
+    >
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8h4l2-3h6l2 3h4v11H3z" />
+        <circle cx="12" cy="13" r="4" />
+      </svg>
+      <div>
+        <p class="kicker text-cyan">Sesiones de foto y video</p>
+        <h3 class="mt-2 text-2xl font-bold leading-tight">Vamos a tu negocio y producimos el material del mes.</h3>
+      </div>
+    </article>
+
+    <!-- MARCA -->
+    <article
+      class="col-span-12 flex min-h-[290px] flex-col justify-between gap-4 rounded-3xl border-2 border-ink p-6 md:col-span-6 lg:col-span-5"
+      data-reveal
+      data-reveal-delay="1"
+    >
+      <p class="kicker">Marca</p>
+      <img
+        src="/logo-media-design.png"
+        alt=""
+        width="414"
+        height="182"
+        loading="lazy"
+        class="w-3/5 max-w-[260px] self-center"
+      />
+      <div class="flex items-end justify-between gap-3">
+        <h3 class="text-xl font-bold leading-snug">Logo, manual de marca y piezas gráficas.</h3>
+        <div class="flex shrink-0" aria-hidden="true">
+          <span class="h-8 w-8 rounded-full bg-ink ring-2 ring-paper"></span>
+          <span class="-ml-2 h-8 w-8 rounded-full bg-navy ring-2 ring-paper"></span>
+          <span class="-ml-2 h-8 w-8 rounded-full bg-cyan ring-2 ring-paper"></span>
+          <span class="-ml-2 h-8 w-8 rounded-full bg-magenta ring-2 ring-paper"></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PLACAS -->
+    <article
+      class="col-span-12 grid min-h-[290px] grid-cols-3 gap-3 rounded-3xl bg-mist p-4 lg:col-span-7"
+      data-reveal
+      data-reveal-delay="2"
+    >
+      <h3 class="sr-only">Placas para feed e historias</h3>
+      {placas.map((p) => (
+        <img
+          src={p.src}
+          alt={p.alt}
+          width="400"
+          height="710"
+          loading="lazy"
+          decoding="async"
+          class="h-full min-h-[240px] w-full rounded-2xl object-cover object-top"
+        />
+      ))}
+    </article>
   </div>
 </section>
-
-<style>
-  .row-3 {
-    display: flex;
-    justify-content: center;
-    gap: 22px;
-    margin-bottom: 22px;
-  }
-
-  .wrap {
-    flex: 0 0 calc(25% - 16.5px);
-    min-width: 0;
-  }
-
-  .row-4 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .wrap { flex: unset; }
-    .row-4 { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  @media (max-width: 640px) {
-    .row-3,
-    .row-4 { grid-template-columns: 1fr; }
-  }
-</style>

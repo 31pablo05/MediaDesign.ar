@@ -1,54 +1,30 @@
 ---
-const items = [
-  { text: 'CREAMOS TU MUNDO DIGITAL', color: 'var(--color-cyan)' },
-  { text: 'CREAMOS TU MUNDO DIGITAL', color: 'var(--color-magenta)' },
-  { text: 'CREAMOS TU MUNDO DIGITAL', color: 'var(--color-purple)' },
-  { text: 'CREAMOS TU MUNDO DIGITAL', color: 'var(--color-text-primary)' },
+// Franja de clientes (prueba social). Agregá o quitá nombres acá.
+const clientes = [
+  'Club Atlético Independiente',
+  'Instituto Médico del Sur',
+  'Clínica y Maternidad Santa María',
+  'DONCAЯ',
+  'Nura Patagonia',
+  'El Artesano',
+  'Bali',
+  'Coaching de Raíz',
+  'Vete a la Cima',
 ];
 ---
 
-<div class="marquee-wrap">
-  <div class="marquee-track">
-    <div class="marquee-group" aria-hidden="false">
-      {items.map((item, idx) => (
-        <span class="marquee-item">
-          <span class="marquee-text" style={`color:${item.color}`}>{item.text}</span>
-          <span class="marquee-dot" style={`color:${idx % 2 === 0 ? 'var(--color-magenta)' : 'var(--color-cyan)'}`}>◆</span>
-        </span>
-      ))}
-    </div>
-    <div class="marquee-group" aria-hidden="true">
-      {items.map((item, idx) => (
-        <span class="marquee-item">
-          <span class="marquee-text" style={`color:${item.color}`}>{item.text}</span>
-          <span class="marquee-dot" style={`color:${idx % 2 === 0 ? 'var(--color-magenta)' : 'var(--color-cyan)'}`}>◆</span>
-        </span>
-      ))}
-    </div>
+<section aria-label="Clientes que confían en nosotros" class="marquee overflow-hidden border-y-2 border-ink bg-paper py-5">
+  <div class="marquee-track" aria-hidden="true">
+    {[0, 1].map(() => (
+      <div class="flex shrink-0 items-center">
+        {clientes.map((c) => (
+          <span class="flex items-center whitespace-nowrap px-6 text-xl font-bold tracking-tight md:text-2xl">
+            {c}
+            <span class="ml-12 inline-block h-2.5 w-2.5 rotate-45 bg-magenta"></span>
+          </span>
+        ))}
+      </div>
+    ))}
   </div>
-</div>
-
-<style>
-  .marquee-group {
-    display: flex;
-    align-items: center;
-    gap: 26px;
-    padding-right: 26px;
-  }
-
-  .marquee-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 26px;
-  }
-
-  .marquee-text {
-    font-family: var(--font-display);
-    font-size: 22px;
-    letter-spacing: 2px;
-  }
-
-  .marquee-dot {
-    font-size: 18px;
-  }
-</style>
+  <p class="sr-only">Clientes: {clientes.join(', ')}.</p>
+</section>

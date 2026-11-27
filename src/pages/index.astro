@@ -3,28 +3,27 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/layout/Header.jsx';
 import Footer from '../components/layout/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
-import Marquee from '../components/sections/Marquee.astro';
 import Services from '../components/sections/Services.astro';
-import Starter from '../components/sections/Starter.astro';
+import Marquee from '../components/sections/Marquee.astro';
 import Portfolio from '../components/sections/Portfolio.astro';
 import About from '../components/sections/About.astro';
+import Starter from '../components/sections/Starter.astro';
 import Contact from '../components/sections/Contact.astro';
 ---
 
-<Layout 
-  title="Media Design" 
-  description="Estudio Digital Integral. Diseño web, marcas, redes sociales y contenido audiovisual."
+<Layout
+  title="Media Design"
+  description="Estudio digital integral en Trelew, Patagonia. Gestión de redes, fotos y reels, branding y desarrollo web hechos por el mismo equipo."
 >
   <Header client:load />
   <main>
     <Hero />
-    <Marquee />
     <Services />
-    <Starter />
+    <Marquee />
     <Portfolio />
     <About />
+    <Starter />
     <Contact />
   </main>
   <Footer />
 </Layout>
-
