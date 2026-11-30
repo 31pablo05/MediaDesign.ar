@@ -1,12 +1,55 @@
 ---
 import { waLink } from '../../data/site.js';
+
+const KICKER_LARGO = 'Estudio digital integral · Trelew, Patagonia';
+const KICKER_CORTO = 'Estudio digital integral';
 ---
 
 <section id="inicio" class="mx-auto max-w-[1280px] px-5 pb-14 pt-14 text-center md:px-8 md:pb-16 md:pt-20">
+  <!-- Kicker con efecto máquina de escribir -->
   <p class="kicker inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-paper" data-reveal>
-    <span class="h-2 w-2 bg-magenta" aria-hidden="true"></span>
-    Estudio digital integral<span class="hidden sm:inline">&nbsp;· Trelew, Patagonia</span>
+    <span class="h-2 w-2 shrink-0 bg-magenta" aria-hidden="true"></span>
+    <span class="sr-only">{KICKER_LARGO}</span>
+    <span class="type-box" aria-hidden="true" data-typewriter data-largo={KICKER_LARGO} data-corto={KICKER_CORTO}>
+      <span class="type-ghost">{KICKER_LARGO}</span>
+      <span class="type-text"></span>
+    </span>
   </p>
+  <script is:inline>
+    (function () {
+      var box = document.querySelector('[data-typewriter]');
+      if (!box || box.dataset.listo) return;
+      box.dataset.listo = '1';
+
+      var ghost = box.querySelector('.type-ghost');
+      var out = box.querySelector('.type-text');
+      // En celular va el texto corto para que entre en una línea
+      var texto = window.matchMedia('(min-width: 640px)').matches ? box.dataset.largo : box.dataset.corto;
+      ghost.textContent = texto;
+      box.classList.add('is-typing');
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        out.textContent = texto;
+        box.classList.add('is-done');
+        return;
+      }
+
+      var i = 0;
+      function escribir() {
+        i++;
+        out.textContent = texto.slice(0, i);
+        if (i < texto.length) {
+          var letra = texto.charAt(i - 1);
+          // Pausa un poco más después del punto separador
+          setTimeout(escribir, letra === '·' ? 260 : 55);
+        } else {
+          // Terminó: el cursor empieza a titilar
+          box.classList.add('is-done');
+        }
+      }
+      setTimeout(escribir, 450);
+    })();
+  </script>
 
   <h1
     class="mx-auto mt-7 max-w-[1200px] text-[clamp(2.75rem,7.2vw,6.5rem)] font-black leading-[0.92] tracking-[-0.05em]"
@@ -39,3 +82,53 @@ import { waLink } from '../../data/site.js';
     </a>
   </div>
 </section>
+
+<style>
+  /* Máquina de escribir: el texto "fantasma" reserva el ancho para que
+     la píldora no cambie de tamaño mientras se escribe. */
+  .type-box {
+    display: inline-grid;
+    text-align: left;
+  }
+
+  .type-ghost,
+  .type-text {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+
+  .type-ghost {
+    padding-right: 0.9em; /* lugar para el cursor */
+  }
+
+  .type-box.is-typing .type-ghost {
+    visibility: hidden;
+  }
+
+  .type-text::after {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 1.05em;
+    margin-left: 0.2em;
+    vertical-align: -0.2em;
+    background: var(--color-cyan);
+  }
+
+  /* Mientras escribe el cursor queda fijo; al terminar, titila */
+  .type-box.is-done .type-text::after {
+    animation: type-blink 1s steps(1) infinite;
+  }
+
+  .type-box:not(.is-typing) .type-text::after {
+    display: none;
+  }
+
+  @keyframes type-blink {
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .type-box.is-done .type-text::after { animation: none; }
+  }
+</style>
