@@ -1,43 +1,29 @@
-# Astro Starter Kit: Minimal
+# Media Design — Estudio Digital Integral
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Web del estudio [Media Design](https://media-design-ar.vercel.app) (Trelew, Patagonia): redes sociales, contenido, branding y desarrollo web.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Stack
+- [Astro](https://astro.build) + React Islands (solo Header y formulario de contacto)
+- Tailwind CSS v4 (tokens de marca en `src/styles/global.css`)
+- Fuentes autoalojadas en `public/fonts`
+- Deploy en Vercel
 
-## 🚀 Project Structure
+## Dónde se cambia cada cosa
+| Qué | Archivo |
+|---|---|
+| WhatsApp, Instagram, horario, URL, precio y link del Plan Starter | `src/data/site.js` |
+| Trabajos del portfolio | `src/components/sections/Portfolio.astro` |
+| Clientes de la franja | `src/components/sections/Marquee.astro` |
+| Equipo y bios | `src/components/sections/About.astro` |
+| Colores y tipografías | `src/styles/global.css` (`@theme`) |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Comandos
+| Comando | Acción |
+|---|---|
+| `npm install` | Instala dependencias |
+| `npm run dev` | Servidor local en `localhost:4321` |
+| `npm run build` | Build de producción en `./dist/` |
+| `npm run preview` | Previsualiza el build |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Variables de entorno (opcional)
+- `PUBLIC_CONTACT_FORM_URL`: endpoint (ej. Formspree) para que el formulario envíe por mail. Sin esto, abre WhatsApp con el mensaje armado.

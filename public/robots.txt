@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://media-design-ar.vercel.app/sitemap.xml

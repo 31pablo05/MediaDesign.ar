@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { SITE } from '../data/site.js';
 
 const {
   title,
@@ -7,8 +8,29 @@ const {
   ogImage = '/og-media-design.jpg',
 } = Astro.props;
 
-const siteUrl = Astro.site?.href ?? 'https://mediadesign.ar';
-const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/$/, '')}${ogImage}`;
+const siteUrl = SITE.url.replace(/\/$/, '');
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+const canonical = `${siteUrl}${Astro.url.pathname}`;
+
+// Datos estructurados para Google (negocio local)
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: SITE.name,
+  description,
+  url: siteUrl,
+  image: ogImageUrl,
+  logo: `${siteUrl}/logo-media-design.png`,
+  telephone: `+${SITE.whatsapp}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Trelew',
+    addressRegion: 'Chubut',
+    addressCountry: 'AR',
+  },
+  areaServed: 'Argentina',
+  sameAs: [SITE.instagram],
+};
 ---
 
 <!DOCTYPE html>
@@ -19,9 +41,11 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
   <title>{title} | Estudio Digital Integral</title>
   <meta name="description" content={description}>
   <meta name="theme-color" content="#f4f2ed">
+  <link rel="canonical" href={canonical}>
 
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/logo-media-design.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
   <!-- Fuentes autoalojadas: precargamos las que se ven arriba de todo -->
   <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,6 +53,8 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
+  <meta property="og:url" content={canonical}>
+  <meta property="og:site_name" content="Media Design">
   <meta property="og:title" content={`${title} | Estudio Digital Integral`}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={ogImageUrl}>
@@ -38,18 +64,10 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl.replace(/\/
   <meta name="twitter:title" content={`${title} | Estudio Digital Integral`}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={ogImageUrl}>
+
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </head>
 <body class="bg-paper text-ink font-sans">
-  <!-- Defs SVG reutilizables (el blog todavía usa #rough) -->
-  <svg width="0" height="0" class="absolute" aria-hidden="true">
-    <defs>
-      <filter id="rough">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.16" numOctaves="2" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
-      </filter>
-    </defs>
-  </svg>
-
   <slot />
 
   <script>

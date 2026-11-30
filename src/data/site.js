@@ -5,6 +5,9 @@
 
 export const SITE = {
   name: 'Media Design',
+  // URL pública de la web. Cuando tengan el dominio propio, cambiala acá
+  // (se usa para la imagen al compartir, el canonical y el sitemap).
+  url: 'https://media-design-ar.vercel.app',
   tagline: 'Estudio Digital Integral',
   city: 'Trelew, Patagonia, Argentina',
 
