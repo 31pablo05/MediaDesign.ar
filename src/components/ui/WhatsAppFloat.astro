@@ -1,0 +1,55 @@
+---
+import { SITE, waLink } from '../../data/site.js';
+---
+
+<!-- Botón flotante de WhatsApp: solo en celular y tablet.
+     Aparece después del hero y se esconde cuando se ve la sección de contacto. -->
+<a
+  id="wa-float"
+  href={waLink('Hola Media Design! Quiero consultar por un proyecto.')}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={`Escribinos por WhatsApp al ${SITE.whatsappLabel}`}
+  class="wa-float fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-ink py-3.5 pl-4 pr-5 font-bold text-paper shadow-[0_14px_30px_-12px_rgba(11,11,15,.6)] lg:hidden"
+>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z" />
+  </svg>
+  WhatsApp
+</a>
+
+<style>
+  .wa-float {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .wa-float.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('wa-float');
+  const contacto = document.getElementById('contacto');
+  let contactoVisible = false;
+
+  function update() {
+    const pasoHero = window.scrollY > window.innerHeight * 0.6;
+    btn?.classList.toggle('is-visible', pasoHero && !contactoVisible);
+  }
+
+  if (contacto && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      contactoVisible = entry.isIntersecting;
+      update();
+    }, { threshold: 0.15 }).observe(contacto);
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>

@@ -102,12 +102,14 @@ export default function ContactForm() {
         </label>
 
         <label className="flex flex-col gap-2 text-sm font-bold">
-          Email <span className="sr-only">(opcional)</span>
+          <span>
+            Email <span className="font-medium text-muted">(opcional)</span>
+          </span>
           <input
             type="email"
             name="email"
             autoComplete="email"
-            placeholder="tu@email.com (opcional)"
+            placeholder="tu@email.com"
             value={form.email}
             onChange={(e) => handleChange('email', e.target.value)}
             aria-invalid={Boolean(errors.email)}
@@ -153,7 +155,7 @@ export default function ContactForm() {
         {estado === 'sending' ? 'Enviando…' : FORM_ENDPOINT ? 'Enviar mensaje' : 'Enviar por WhatsApp'}
       </button>
 
-      <p aria-live="polite" className="min-h-5 text-center text-sm font-semibold">
+      <p aria-live="polite" className="text-center text-sm font-semibold empty:hidden">
         {estado === 'sent' && '¡Listo! Te respondemos en menos de 24 horas.'}
         {estado === 'error' && 'No se pudo enviar. Escribinos por WhatsApp o Instagram.'}
       </p>

@@ -4,12 +4,49 @@ import { NAV, waLink } from '../../data/site.js';
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [active, setActive] = useState('');
 
+  // Fondo del header al scrollear + barra de progreso de lectura
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, []);
+
+  // Marca en el menú la sección que se está viendo
+  useEffect(() => {
+    // 'contacto' no está en el menú: cuando se ve, no queda ninguno marcado
+    const ids = [...NAV.map((l) => l.href.split('#')[1]).filter(Boolean), 'contacto'];
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!sections.length || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+
+    // Arriba de todo (hero) no hay ninguna marcada
+    const onTop = () => window.scrollY < 200 && setActive('');
+    window.addEventListener('scroll', onTop, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onTop);
+    };
   }, []);
 
   useEffect(() => {
@@ -34,13 +71,13 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-5 px-5 py-4 md:px-8">
-        <a href="/" aria-label="Media Design — Inicio" className="shrink-0" onClick={close}>
+        <a href="/" aria-label="Media Design — Inicio" className="group shrink-0" onClick={close}>
           <img
             src="/logo-media-design.png"
             alt="Media Design — Estudio Digital Integral"
             width="414"
             height="182"
-            className="h-11 w-auto md:h-14"
+            className="h-12 w-auto transition-[filter] duration-200 group-hover:[filter:drop-shadow(-2px_0_#00ffff)_drop-shadow(2px_0_#ff00ff)] md:h-16"
           />
         </a>
 
@@ -48,15 +85,21 @@ export default function Header() {
           aria-label="Navegación principal"
           className="hidden items-center gap-1 rounded-full bg-mist p-1.5 text-[15px] font-semibold lg:flex"
         >
-          {NAV.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="rounded-full px-4 py-2.5 transition-colors hover:bg-white"
-            >
-              {link.name}
-            </a>
-          ))}
+          {NAV.map((link) => {
+            const isActive = link.href.endsWith(`#${active}`) && active !== '';
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`rounded-full px-4 py-2.5 transition-colors ${
+                  isActive ? 'bg-ink text-paper' : 'hover:bg-white'
+                }`}
+              >
+                {link.name}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -93,13 +136,20 @@ export default function Header() {
           </button>
         </div>
       </div>
+
+      {/* Barra de progreso de lectura */}
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-linear-to-r from-cyan to-magenta"
+        style={{ transform: `scaleX(${progress})` }}
+      />
     </header>
 
       {/* El menú va fuera del <header>: su backdrop-blur rompería el position: fixed */}
       {isMenuOpen && (
         <div
           id="menu-mobile"
-          className="fixed inset-x-0 bottom-0 top-[80px] z-40 flex flex-col justify-between overflow-y-auto bg-paper px-5 pb-10 pt-6 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-[80px] md:top-[96px] z-40 flex flex-col justify-between overflow-y-auto bg-paper px-5 pb-10 pt-6 lg:hidden"
         >
           <nav aria-label="Navegación mobile" className="flex flex-col">
             {NAV.map((link) => (

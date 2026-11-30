@@ -49,6 +49,23 @@ const equipo = [
   </div>
 
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <!-- Foto de equipo -->
+    <figure class="flex flex-col rounded-3xl bg-navy p-3 text-white md:col-span-2 lg:col-span-1" data-reveal>
+      <img
+        src="/nosotros/equipo-mediadesign.webp"
+        alt="Yamila Almendra y Pablo Proboste, el equipo de Media Design"
+        width="1122"
+        height="1402"
+        loading="lazy"
+        decoding="async"
+        class="aspect-[4/3] w-full flex-1 rounded-2xl object-cover object-[50%_25%] md:aspect-[16/9] lg:aspect-auto lg:min-h-[420px]"
+      />
+      <figcaption class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-4 pt-5">
+        <span class="whitespace-nowrap text-2xl font-extrabold tracking-tight">Yamila &amp; Pablo</span>
+        <span class="kicker whitespace-nowrap text-cyan">Trelew · Patagonia</span>
+      </figcaption>
+    </figure>
+
     {equipo.map((m, i) => (
       <article class={`flex flex-col rounded-3xl ${m.bg} p-3`} data-reveal data-reveal-delay={String(i + 1)}>
         <img
@@ -58,15 +75,15 @@ const equipo = [
           height="1125"
           loading="lazy"
           decoding="async"
-          class="aspect-[4/5] w-full rounded-2xl object-cover"
+          class="aspect-square w-full rounded-2xl object-cover object-[50%_20%]"
         />
         <div class="flex flex-1 flex-col p-4 pt-5">
           <h3 class="text-3xl font-extrabold tracking-tight">{m.name}</h3>
           <p class="kicker mt-1">{m.role}</p>
 
           <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Especialidades">
-            {m.skills.map((s) => (
-              <li class="rounded-full bg-paper/80 px-3 py-1 text-[13px] font-semibold">{s}</li>
+            {m.skills.map((sk) => (
+              <li class="rounded-full bg-paper/80 px-3 py-1 text-[13px] font-semibold">{sk}</li>
             ))}
           </ul>
 
@@ -85,22 +102,26 @@ const equipo = [
       </article>
     ))}
 
-    <article class="flex flex-col justify-between gap-8 rounded-3xl bg-mist p-7 md:col-span-2 lg:col-span-1" data-reveal data-reveal-delay="3">
+    <!-- Cómo trabajamos: franja horizontal -->
+    <article class="grid gap-8 rounded-3xl bg-mist p-7 md:col-span-2 md:p-9 lg:col-span-3 lg:grid-cols-[220px_1fr_auto] lg:items-center" data-reveal>
       <div>
-      <p class="kicker">Cómo trabajamos</p>
-      <ol class="mt-8 flex flex-col gap-7">
+        <p class="kicker">Cómo trabajamos</p>
+        <h3 class="mt-3 text-3xl font-black leading-none tracking-[-0.03em]">De la idea a la publicación.</h3>
+      </div>
+
+      <ol class="grid gap-6 sm:grid-cols-3">
         {pasos.map((p) => (
           <li class="flex gap-4">
-            <span class="font-pixel text-2xl font-bold text-navy" aria-hidden="true">{p.num}</span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy font-pixel text-lg font-bold text-cyan" aria-hidden="true">{p.num}</span>
             <div>
-              <h3 class="text-xl font-bold">{p.title}</h3>
-              <p class="mt-1 text-muted">{p.desc}</p>
+              <h4 class="text-lg font-bold">{p.title}</h4>
+              <p class="mt-1 text-[15px] leading-snug text-muted">{p.desc}</p>
             </div>
           </li>
         ))}
       </ol>
-      </div>
-      <a href="#contacto" class="self-start rounded-full bg-ink px-6 py-3.5 font-bold text-paper transition-transform hover:-translate-y-0.5">
+
+      <a href="#contacto" class="justify-self-start rounded-full bg-ink px-6 py-3.5 font-bold text-paper transition-transform hover:-translate-y-0.5">
         Arrancar un proyecto
       </a>
     </article>
