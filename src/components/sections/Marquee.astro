@@ -1,35 +1,86 @@
 ---
-// Franja de clientes. Se carga desde el panel (Clientes → "Mostrar en la franja").
-// Si el cliente tiene logo, se muestra el logo en negro (toma color al pasar el mouse);
-// si no, su nombre.
+// Marcas con las que trabajamos: dos filas que pasan en sentidos opuestos.
+// Se cargan en el panel (Clientes → "Mostrar en la franja de clientes").
+// Si el cliente tiene logo, se muestra el logo; si no, su nombre y rubro.
 import { getClientes } from '../../lib/content.js';
 import { imgUrl } from '../../lib/sanity.js';
 
 const clientes = await getClientes();
+
+// Con pocas marcas alcanza una sola fila
+const filas = clientes.length < 6
+  ? [clientes]
+  : [clientes.filter((_, i) => i % 2 === 0), clientes.filter((_, i) => i % 2 === 1)];
+
+// La animación corre media fila, así que cada mitad tiene que ser más ancha
+// que la pantalla: con pocas marcas se repiten más veces.
+const ANCHO_MIN_TARJETA = 216;
+const repeticiones = (n) => 2 * Math.max(1, Math.ceil(2560 / (n * ANCHO_MIN_TARJETA)));
+const SEGUNDOS_POR_TARJETA = 6;
 ---
 
-<section aria-label="Clientes que confían en nosotros" class="marquee overflow-hidden border-y-2 border-ink bg-paper py-5">
-  <div class="marquee-track" aria-hidden="true">
-    {[0, 1].map(() => (
-      <div class="flex shrink-0 items-center">
-        {clientes.map((c) => (
-          <span class="flex items-center whitespace-nowrap px-6 md:px-8">
-            {c.logo?.url ? (
-              <img
-                src={imgUrl(c.logo, { h: 88 })}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                class="h-9 w-auto max-w-[170px] object-contain brightness-0 transition-[filter] duration-300 hover:brightness-100 md:h-11"
-              />
-            ) : (
-              <span class="text-xl font-bold tracking-tight md:text-2xl">{c.nombre}</span>
-            )}
-            <span class="ml-12 inline-block h-2.5 w-2.5 rotate-45 bg-magenta md:ml-16"></span>
-          </span>
-        ))}
-      </div>
-    ))}
-  </div>
-  <p class="sr-only">Clientes: {clientes.map((c) => c.nombre).join(', ')}.</p>
-</section>
+{clientes.length > 0 && (
+  <section id="marcas" class="overflow-hidden border-t-2 border-ink bg-mist py-16 md:py-20" aria-labelledby="marcas-titulo">
+    <div class="mx-auto mb-9 max-w-[1280px] px-5 md:mb-11 md:px-8" data-reveal>
+      <p class="kicker">Clientes</p>
+      <h2 id="marcas-titulo" class="mt-3 text-[clamp(2.5rem,5.4vw,5rem)] font-black leading-[0.92] tracking-[-0.045em]">
+        Marcas con las que <span class="glitch">trabajamos</span>
+      </h2>
+    </div>
+
+    <div class="flex flex-col gap-4" aria-hidden="true">
+      {filas.map((fila, f) => {
+        const copias = repeticiones(fila.length);
+        return (
+          <div class="marquee">
+            <div
+              class="marquee-track"
+              style={`animation-duration: ${(fila.length * copias * SEGUNDOS_POR_TARJETA) / 2}s; animation-direction: ${f % 2 ? 'reverse' : 'normal'}`}
+            >
+              {Array.from({ length: copias }, (_, copia) =>
+                fila.map((c) => (
+                  <div class:list={['mr-4 flex h-28 min-w-[200px] shrink-0 flex-col items-center justify-center rounded-3xl bg-white px-8 md:h-32', copia > 0 && 'copia']}>
+                    {c.logo?.url ? (
+                      <img
+                        src={imgUrl(c.logo, { h: 160 })}
+                        alt=""
+                        width={c.logo.w}
+                        height={c.logo.h}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-16 w-auto max-w-[200px] object-contain md:h-20"
+                      />
+                    ) : (
+                      <>
+                        <span class="whitespace-nowrap text-xl font-extrabold tracking-tight md:text-2xl">{c.nombre}</span>
+                        {c.rubro && <span class="kicker mt-2 whitespace-nowrap text-muted">{c.rubro}</span>}
+                      </>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    <p class="sr-only">{clientes.map((c) => c.nombre).join(', ')}.</p>
+  </section>
+)}
+
+<style>
+  /* Sin animaciones: todas las marcas quietas y a la vista, sin repetirse */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 1rem;
+      padding-inline: 1.25rem;
+      animation: none;
+    }
+    .copia {
+      display: none;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────
 import { sanityQuery, IMG } from './sanity.js';
 import { proyectosRespaldo, clientesRespaldo } from '../data/respaldo.js';
+import { opinionesRespaldo } from '../data/opiniones.js';
 import { STARTER, NAV } from '../data/site.js';
 
 const CLIENTE = `{ nombre, rubro, web, instagram, "logo": logo${IMG} }`;
@@ -34,10 +35,10 @@ export async function getClientes() {
 }
 
 export async function getTestimonios() {
-  const data = await sanityQuery(`*[_type == "testimonio"] | order(coalesce(orden, 9999) asc) {
-    texto, nombre, cargo, "foto": foto${IMG}, "cliente": cliente->nombre
+  const data = await sanityQuery(`*[_type == "testimonio"] | order(coalesce(orden, 9999) asc, _createdAt desc) {
+    texto, nombre, cargo, origen, estrellas, link, "foto": foto${IMG}, "cliente": cliente->nombre
   }`);
-  return data ?? [];
+  return data && data.length ? data : opinionesRespaldo;
 }
 
 export async function getPreguntas() {

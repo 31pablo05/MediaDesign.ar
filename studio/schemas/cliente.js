@@ -12,7 +12,7 @@ export const cliente = defineType({
       title: 'Logo',
       type: 'image',
       description:
-        'SVG o PNG con fondo transparente, mínimo 400 px de ancho. Ideal la versión de un solo color: en la web se muestra en negro y toma color al pasar el mouse.',
+        'SVG o PNG con fondo transparente, mínimo 400 px de ancho. Se muestra con sus colores sobre una tarjeta blanca: no uses la versión en blanco del logo.',
     }),
     defineField({
       name: 'rubro',

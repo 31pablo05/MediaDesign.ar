@@ -75,10 +75,10 @@ Listo: cada vez que publiquen algo, Vercel vuelve a armar la web (1 o 2 minutos)
 ## Paso 6 · Cargar el contenido (en este orden)
 
 1. **Ajustes de la web**: precio y link de MercadoPago del Plan Starter.
-2. **Clientes**: nombre, rubro y logo. "Mostrar en la franja" los pone en la cinta de clientes.
+2. **Clientes**: nombre, rubro y logo. "Mostrar en la franja" los suma a la sección "Marcas con las que trabajamos". Sin logo, se ve el nombre.
 3. **Trabajos**: tildá **Destacado en la home** en los 6 que quieran mostrar primero. El resto aparece en `/trabajos`.
 4. **Preguntas frecuentes**: la sección aparece en cuanto cargan la primera.
-5. **Testimonios**: la sección aparece en cuanto cargan el primero. Siempre textuales.
+5. **Testimonios**: elegí si es una opinión de Google o directa del cliente, copiala textual y poné sus estrellas. Mientras no haya ninguna, la sección invita a dejar la primera en Google.
 6. **Blog**: el link "Blog" aparece en el menú cuando hay 3 notas o más.
 
 > Tip: carguen varios trabajos antes del primer Publicar. Desde que hay uno en el panel, la web deja de usar los de respaldo.
@@ -96,7 +96,7 @@ Listo: cada vez que publiquen algo, Vercel vuelve a armar la web (1 o 2 minutos)
 | **Placas feed** | 1080×1350 (4:5) | JPG o PNG | menos de 1 MB |
 | **Historias** | 1080×1920 (9:16) | JPG o PNG | menos de 1 MB |
 | **Placas cuadradas** | 1080×1080 | JPG o PNG | menos de 1 MB |
-| **Logo de cliente** | Mínimo 400 px de ancho, fondo transparente, ideal de un solo color | SVG o PNG | menos de 200 KB |
+| **Logo de cliente** | Mínimo 400 px de ancho, fondo transparente, versión para fondo claro | SVG o PNG | menos de 200 KB |
 | **Foto de testimonio** | Cuadrada, mínimo 400×400 | JPG | menos de 300 KB |
 | **Portada de nota del blog** | 1600×900 (16:9) | JPG | menos de 1 MB |
 
