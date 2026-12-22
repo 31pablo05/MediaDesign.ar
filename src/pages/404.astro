@@ -1,11 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/layout/Header.jsx';
+import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 ---
 
-<Layout title="Página no encontrada" description="Esta página no existe. Volvé al inicio de Media Design.">
-  <Header client:load />
+<Layout title="Página no encontrada | Media Design" description="Esta página no existe. Volvé al inicio de Media Design." noindex>
+  <Header />
   <main class="mx-auto flex min-h-[70vh] max-w-[1280px] flex-col items-center justify-center px-5 py-24 text-center md:px-8">
     <p class="kicker rounded-full bg-ink px-4 py-2 text-paper">Error 404</p>
     <h1 class="mt-7 text-[clamp(3rem,9vw,8rem)] font-black leading-[0.9] tracking-[-0.05em]">

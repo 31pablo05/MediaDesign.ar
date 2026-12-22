@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/layout/Header.jsx';
+import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
 import Services from '../components/sections/Services.astro';
@@ -13,10 +13,10 @@ import WhatsAppFloat from '../components/ui/WhatsAppFloat.astro';
 ---
 
 <Layout
-  title="Media Design"
-  description="Estudio digital integral en Trelew, Patagonia. Gestión de redes, fotos y reels, branding y desarrollo web hechos por el mismo equipo."
+  title="Media Design | Diseño web, redes y contenido en Trelew"
+  description="Estudio digital integral en Trelew, Chubut. Diseño y desarrollo web, gestión de redes, fotos y reels y branding hechos por el mismo equipo."
 >
-  <Header client:load />
+  <Header />
   <main>
     <Hero />
     <Services />

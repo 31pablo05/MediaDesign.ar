@@ -1,0 +1,146 @@
+---
+// Header sin React: el menú, la sección activa y la barra de progreso
+// funcionan con un script chico (antes cargaba React entero solo para esto).
+import { NAV, waLink } from '../../data/site.js';
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-50 border-b border-transparent bg-paper transition-colors duration-300 data-[solid=true]:border-ink/10 data-[solid=true]:bg-paper/90 data-[solid=true]:backdrop-blur-md"
+>
+  <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-5 px-5 py-4 md:px-8">
+    <a href="/" aria-label="Media Design — Inicio" class="group shrink-0" data-cerrar-menu>
+      <img
+        src="/logo-media-design.png"
+        alt="Media Design — Estudio Digital Integral"
+        width="414"
+        height="182"
+        class="h-12 w-auto transition-[filter] duration-200 group-hover:[filter:drop-shadow(-2px_0_#00ffff)_drop-shadow(2px_0_#ff00ff)] md:h-16"
+      />
+    </a>
+
+    <nav
+      aria-label="Navegación principal"
+      class="hidden items-center gap-1 rounded-full bg-mist p-1.5 text-[15px] font-semibold lg:flex"
+    >
+      {NAV.map((link) => (
+        <a
+          href={link.href}
+          data-nav-id={link.href.split('#')[1]}
+          class="rounded-full px-4 py-2.5 transition-colors hover:bg-white aria-[current=true]:bg-ink aria-[current=true]:text-paper"
+        >
+          {link.name}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/#contacto"
+        class="hidden rounded-full bg-magenta px-5 py-3 text-[15px] font-bold text-ink transition-transform hover:-translate-y-0.5 sm:inline-flex"
+      >
+        Hablemos →
+      </a>
+
+      <button
+        type="button"
+        id="menu-toggle"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        class="group relative grid h-12 w-12 place-items-center rounded-full bg-ink text-paper lg:hidden"
+      >
+        <span class="absolute h-0.5 w-5 -translate-y-1.5 bg-current transition-transform duration-300 group-aria-expanded:translate-y-0 group-aria-expanded:rotate-45"></span>
+        <span class="absolute h-0.5 w-5 bg-current transition-opacity duration-300 group-aria-expanded:opacity-0"></span>
+        <span class="absolute h-0.5 w-5 translate-y-1.5 bg-current transition-transform duration-300 group-aria-expanded:translate-y-0 group-aria-expanded:-rotate-45"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de progreso de lectura -->
+  <div
+    id="progreso-lectura"
+    aria-hidden="true"
+    class="absolute bottom-0 left-0 h-[3px] w-full origin-left scale-x-0 bg-linear-to-r from-cyan to-magenta"
+  ></div>
+</header>
+
+<!-- El menú va fuera del <header>: su backdrop-blur rompería el position: fixed -->
+<div
+  id="menu-mobile"
+  hidden
+  class="fixed inset-x-0 bottom-0 top-[80px] z-40 flex-col justify-between overflow-y-auto bg-paper px-5 pb-10 pt-6 md:top-[96px] lg:hidden [&:not([hidden])]:flex"
+>
+  <nav aria-label="Navegación mobile" class="flex flex-col">
+    {NAV.map((link) => (
+      <a href={link.href} data-cerrar-menu class="border-b border-ink/15 py-5 text-4xl font-black tracking-tight">
+        {link.name}
+      </a>
+    ))}
+    <a href="/#contacto" data-cerrar-menu class="border-b border-ink/15 py-5 text-4xl font-black tracking-tight">
+      Contacto
+    </a>
+  </nav>
+
+  <a
+    href={waLink('Hola Media Design! Quiero consultar por un proyecto.')}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mt-10 rounded-full bg-ink px-6 py-4 text-center text-lg font-bold text-paper"
+  >
+    Escribinos por WhatsApp
+  </a>
+</div>
+
+<script>
+  const header = document.getElementById('site-header');
+  const barra = document.getElementById('progreso-lectura');
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('menu-mobile');
+
+  // ── Menú mobile ──
+  function setMenu(abierto) {
+    if (!toggle || !menu) return;
+    menu.hidden = !abierto;
+    toggle.setAttribute('aria-expanded', String(abierto));
+    toggle.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+    document.body.style.overflow = abierto ? 'hidden' : '';
+    actualizarScroll();
+  }
+  toggle?.addEventListener('click', () => setMenu(menu?.hidden ?? false));
+  document.querySelectorAll('[data-cerrar-menu]').forEach((el) => el.addEventListener('click', () => setMenu(false)));
+  window.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+  // ── Fondo del header al scrollear + barra de progreso ──
+  function actualizarScroll() {
+    const abierto = menu ? !menu.hidden : false;
+    header?.setAttribute('data-solid', String(window.scrollY > 12 || abierto));
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+    if (barra) barra.style.transform = `scaleX(${p})`;
+  }
+  window.addEventListener('scroll', actualizarScroll, { passive: true });
+  window.addEventListener('resize', actualizarScroll);
+  actualizarScroll();
+
+  // ── Marca en el menú la sección que se está viendo ──
+  const links = [...document.querySelectorAll('[data-nav-id]')];
+  function marcar(id) {
+    links.forEach((a) => {
+      if (id && a.dataset.navId === id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  // 'contacto' no está en el menú: cuando se ve, no queda ninguno marcado
+  const ids = [...links.map((a) => a.dataset.navId), 'contacto'];
+  const secciones = ids.map((id) => id && document.getElementById(id)).filter(Boolean);
+  if (secciones.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && marcar(entry.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    secciones.forEach((s) => observer.observe(s));
+    // Arriba de todo (hero) no hay ninguna marcada
+    window.addEventListener('scroll', () => window.scrollY < 200 && marcar(''), { passive: true });
+  }
+</script>

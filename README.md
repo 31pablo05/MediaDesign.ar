@@ -1,6 +1,6 @@
 # Media Design — Estudio Digital Integral
 
-Web del estudio [Media Design](https://media-design-ar.vercel.app) (Trelew, Patagonia): redes sociales, contenido, branding y desarrollo web.
+Web del estudio [Media Design](https://www.mediadesign.com.ar) (Trelew, Patagonia): redes sociales, contenido, branding y desarrollo web.
 
 ## Stack
 - [Astro](https://astro.build) + React Islands (solo Header y formulario de contacto)
