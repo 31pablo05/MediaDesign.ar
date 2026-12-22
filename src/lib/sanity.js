@@ -20,7 +20,7 @@ const cache = new Map();
 export async function sanityQuery(query, params = {}) {
   if (!projectId && !apiOverride) return null;
 
-  const base = apiOverride || `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`;
+const base = apiOverride || `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}`;
   const search = new URLSearchParams({ query });
   for (const [key, value] of Object.entries(params)) {
     search.set(`$${key}`, JSON.stringify(value));
