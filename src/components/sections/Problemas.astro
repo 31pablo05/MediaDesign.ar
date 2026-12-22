@@ -1,0 +1,80 @@
+---
+// "¿Qué te está pasando?": el visitante elige su problema y ve cómo lo resuelven.
+import { PROBLEMAS } from '../../data/problemas.js';
+import { waLink } from '../../data/site.js';
+---
+
+<section id="soluciones" class="mx-auto max-w-[1280px] px-5 pb-24 md:px-8 md:pb-28" aria-labelledby="soluciones-titulo">
+  <div class="mb-10 max-w-[760px]" data-reveal>
+    <p class="kicker">Soluciones</p>
+    <h2 id="soluciones-titulo" class="mt-3 text-[clamp(2.5rem,5.4vw,5rem)] font-black leading-[0.92] tracking-[-0.045em]">
+      ¿Qué te está <span class="glitch">pasando?</span>
+    </h2>
+    <p class="mt-5 text-lg text-muted">Elegí lo que más se parece a tu situación y te contamos cómo lo resolvemos.</p>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" data-problemas data-reveal>
+    <div class="flex flex-col gap-2" role="group" aria-label="Elegí tu situación">
+      {PROBLEMAS.map((pr, i) => (
+        <button
+          type="button"
+          data-problema={pr.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          aria-controls={`solucion-${pr.id}`}
+          class="group flex items-center justify-between gap-4 rounded-2xl border-2 border-ink/15 bg-white px-5 py-4 text-left text-lg font-bold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper md:text-xl"
+        >
+          <span>{pr.problema}</span>
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mist text-ink transition-transform group-aria-pressed:rotate-[-45deg] group-aria-pressed:bg-magenta" aria-hidden="true">→</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="relative min-h-[340px] rounded-3xl bg-navy p-7 text-white md:p-10">
+      {PROBLEMAS.map((pr, i) => (
+        <div id={`solucion-${pr.id}`} data-solucion={pr.id} class="flex h-full flex-col gap-6" hidden={i !== 0} aria-live="polite">
+          <p class="kicker text-cyan">Cómo lo resolvemos</p>
+          <h3 class="text-[clamp(2rem,3.6vw,3.25rem)] font-black leading-[0.95] tracking-[-0.04em]">{pr.titulo}</h3>
+          <p class="max-w-[520px] text-lg leading-relaxed text-navy-soft">{pr.texto}</p>
+          <ul class="flex flex-wrap gap-2" aria-label="Servicios">
+            {pr.servicios.map((s) => (
+              <li class="rounded-full border border-white/30 px-3 py-1.5 text-sm font-semibold">{s}</li>
+            ))}
+          </ul>
+          <div class="mt-auto flex flex-wrap gap-3 pt-2">
+            <a
+              href={waLink(pr.mensaje)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-full bg-magenta px-6 py-3.5 font-bold text-ink transition-transform hover:-translate-y-0.5"
+            >
+              Escribinos por WhatsApp
+            </a>
+            {pr.extra && (
+              <a href={pr.extra.href} class="rounded-full border-2 border-white px-6 py-[12px] font-bold transition-colors hover:bg-white hover:text-navy">
+                {pr.extra.texto}
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('[data-problemas]').forEach((bloque) => {
+    bloque.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-problema]');
+      if (!btn) return;
+      const id = btn.dataset.problema;
+      bloque.querySelectorAll('[data-problema]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      bloque.querySelectorAll('[data-solucion]').forEach((panel) => {
+        panel.hidden = panel.dataset.solucion !== id;
+      });
+      // En celular, bajamos hasta la respuesta
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        bloque.querySelector(`[data-solucion="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
+</script>

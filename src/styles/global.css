@@ -156,6 +156,38 @@ section[id] {
   display: none;
 }
 
+/* Capturas de webs: se desplazan al pasar el mouse por la tarjeta */
+.scroll-shot {
+  object-position: 50% 0%;
+  transition: object-position 1.2s ease;
+}
+
+.group:hover .scroll-shot.puede-scroll {
+  object-position: 50% 100%;
+  transition: object-position var(--dur, 6s) linear;
+}
+
+/* Ventanas de detalle (trabajos y servicios) */
+dialog.modal[open] {
+  animation: modal-in 0.25s ease;
+}
+
+dialog.modal::backdrop {
+  animation: fade-in 0.25s ease;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
@@ -171,4 +203,9 @@ section[id] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Preguntas frecuentes: sin el triángulo por defecto */
+.faq summary::-webkit-details-marker {
+  display: none;
 }

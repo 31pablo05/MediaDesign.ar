@@ -1,0 +1,102 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import WhatsAppFloat from '../components/ui/WhatsAppFloat.astro';
+import TrabajoCard from '../components/trabajos/TrabajoCard.astro';
+import { getProyectos, getNav } from '../lib/content.js';
+
+const proyectos = await getProyectos();
+const nav = await getNav();
+
+const servicios = ['Todos', ...new Set(proyectos.flatMap((p) => p.servicios ?? []))];
+const rubros = ['Todos', ...new Set(proyectos.map((p) => p.cliente?.rubro).filter(Boolean))];
+const cuenta = (campo, valor) =>
+  valor === 'Todos'
+    ? proyectos.length
+    : proyectos.filter((p) => (campo === 'servicio' ? p.servicios?.includes(valor) : p.cliente?.rubro === valor)).length;
+---
+
+<Layout
+  title="Trabajos: webs, redes y reels | Media Design"
+  description="Portfolio de Media Design: webs, reels, placas para redes y branding para marcas de Trelew y toda la Patagonia."
+>
+  <Header nav={nav} />
+  <main class="bg-navy text-white">
+    <section class="mx-auto max-w-[1280px] px-5 pb-24 pt-16 md:px-8 md:pt-20" aria-labelledby="todos-titulo">
+      <p class="kicker text-cyan">Portfolio</p>
+      <h1 id="todos-titulo" class="mt-3 text-[clamp(2.75rem,7vw,6rem)] font-black leading-[0.9] tracking-[-0.05em]">
+        Todos los <span class="font-grunge font-normal tracking-normal text-cyan">trabajos</span>
+      </h1>
+      <p class="mt-5 max-w-[560px] text-lg text-navy-soft">Webs, reels, placas y marcas que hicimos para negocios reales. Tocá cualquiera para verlo completo.</p>
+
+      <div class="mt-10 flex flex-col gap-4" id="filtros">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por servicio">
+          <span class="kicker mr-2 w-20 text-navy-soft">Servicio</span>
+          {servicios.map((s, i) => (
+            <button
+              type="button"
+              data-filtro-servicio={s}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="rounded-full border border-white/35 px-4 py-2.5 text-sm font-semibold transition-colors hover:border-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-navy"
+            >
+              {s} <span class="opacity-60">{cuenta('servicio', s)}</span>
+            </button>
+          ))}
+        </div>
+        {rubros.length > 2 && (
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por rubro">
+            <span class="kicker mr-2 w-20 text-navy-soft">Rubro</span>
+            {rubros.map((r, i) => (
+              <button
+                type="button"
+                data-filtro-rubro={r}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                class="rounded-full border border-white/35 px-4 py-2.5 text-sm font-semibold transition-colors hover:border-white aria-pressed:border-cyan aria-pressed:bg-cyan aria-pressed:text-ink"
+              >
+                {r} <span class="opacity-60">{cuenta('rubro', r)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div id="grilla" class="mt-10 grid grid-cols-12 gap-3 sm:gap-5 [grid-auto-flow:dense]">
+        {proyectos.map((p, i) => <TrabajoCard p={p} id={`t-${i}`} />)}
+      </div>
+
+      <p id="sin-resultados" class="mt-10 hidden text-center text-lg text-navy-soft">
+        No hay trabajos con esa combinación. Probá con otro filtro.
+      </p>
+    </section>
+  </main>
+  <Footer nav={nav} />
+  <WhatsAppFloat />
+</Layout>
+
+<script>
+  const estado = { servicio: 'Todos', rubro: 'Todos' };
+  const cards = document.querySelectorAll('#grilla [data-servicios]');
+  const vacio = document.getElementById('sin-resultados');
+
+  function aplicar() {
+    let visibles = 0;
+    cards.forEach((card) => {
+      const okServicio = estado.servicio === 'Todos' || card.dataset.servicios.split(',').includes(estado.servicio);
+      const okRubro = estado.rubro === 'Todos' || card.dataset.rubro === estado.rubro;
+      card.hidden = !(okServicio && okRubro);
+      if (!card.hidden) visibles++;
+    });
+    vacio?.classList.toggle('hidden', visibles > 0);
+  }
+
+  document.getElementById('filtros')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const tipo = btn.dataset.filtroServicio !== undefined ? 'servicio' : 'rubro';
+    const valor = btn.dataset.filtroServicio ?? btn.dataset.filtroRubro;
+    estado[tipo] = valor;
+    btn.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    aplicar();
+  });
+</script>

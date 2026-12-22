@@ -1,32 +1,10 @@
 ---
-// ─────────────────────────────────────────────
-// TRABAJOS
-// - tipo 'web'   → captura horizontal (ocupa media fila)
-// - tipo 'pieza' → placa / historia vertical (ocupa un tercio)
-// - tipo 'video' → reel vertical que se reproduce solo
-// - url: si la completás, la tarjeta se vuelve link
-// - categorias: definen los filtros (se arman solos)
-// ─────────────────────────────────────────────
-const proyectos = [
-  { cliente: 'Vete a la Cima', servicio: 'Diseño y desarrollo web', categorias: ['Web'], tipo: 'web', img: '/trabajos/vete-a-la-cima-web.webp', url: '' },
-  { cliente: 'Club Atlético Independiente', servicio: 'Web institucional', categorias: ['Web'], tipo: 'web', img: '/trabajos/independiente-web.webp', url: '' },
-  { cliente: 'DONCAЯ', servicio: 'Redes · fotos · placas', categorias: ['Redes', 'Contenido'], tipo: 'pieza', img: '/trabajos/doncar-historia.webp', url: '' },
-  { cliente: 'Instituto Médico del Sur', servicio: 'Reel institucional', categorias: ['Contenido'], tipo: 'video', video: '/trabajos/reel-institucional.mp4', poster: '/trabajos/reel-institucional-poster.jpg', url: '' },
-  { cliente: 'Nura Patagonia', servicio: 'Placas para redes', categorias: ['Redes'], tipo: 'pieza', img: '/trabajos/nura-patagonia.webp', url: '' },
-  { cliente: 'Coaching de Raíz', servicio: 'Landing page', categorias: ['Web'], tipo: 'web', img: '/trabajos/coaching-de-raiz-web.webp', url: '' },
-  { cliente: 'Bali', servicio: 'Sitio portfolio', categorias: ['Web'], tipo: 'web', img: '/trabajos/bali-web.webp', url: '' },
-  { cliente: 'Clínica Santa María', servicio: 'Gestión de redes', categorias: ['Redes'], tipo: 'pieza', img: '/trabajos/clinica-santa-maria.webp', url: '' },
-  { cliente: 'El Artesano', servicio: 'Placas para redes', categorias: ['Redes'], tipo: 'pieza', img: '/trabajos/el-artesano.webp', url: '' },
-  { cliente: 'Independiente Trelew', servicio: 'Placas deportivas', categorias: ['Redes'], tipo: 'pieza', img: '/trabajos/independiente-placa.webp', url: '' },
-];
+// TRABAJOS (home): muestra los destacados que marquen en el panel (máx. 6)
+// y un botón a /trabajos con todo el portfolio y filtros.
+import TrabajoCard from '../trabajos/TrabajoCard.astro';
+import { getDestacados } from '../../lib/content.js';
 
-const filtros = ['Todos', ...new Set(proyectos.flatMap((p) => p.categorias))];
-
-const spanPorTipo = {
-  web: 'col-span-2 sm:col-span-3',
-  pieza: 'col-span-1 sm:col-span-3 lg:col-span-2',
-  video: 'col-span-1 sm:col-span-3 lg:col-span-2',
-};
+const destacados = await getDestacados(6);
 ---
 
 <section id="trabajos" class="bg-navy py-24 text-white md:py-28" aria-labelledby="trabajos-titulo">
@@ -38,86 +16,13 @@ const spanPorTipo = {
           Trabajos <span class="font-grunge font-normal tracking-normal text-cyan">reales</span>
         </h2>
       </div>
-
-      <div id="filtros-trabajos" class="flex flex-wrap gap-2" role="group" aria-label="Filtrar trabajos">
-        {filtros.map((f, i) => (
-          <button
-            type="button"
-            data-filtro={f}
-            aria-pressed={i === 0 ? 'true' : 'false'}
-            class="rounded-full border border-white/35 px-4 py-2.5 text-sm font-semibold transition-colors hover:border-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-navy"
-          >
-            {f}
-          </button>
-        ))}
-      </div>
+      <a href="/trabajos" class="rounded-full bg-white px-6 py-3.5 font-bold text-navy transition-transform hover:-translate-y-0.5">
+        Ver todos los trabajos →
+      </a>
     </div>
 
-    <div id="grilla-trabajos" class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-6 sm:gap-5 [grid-auto-flow:dense]">
-      {proyectos.map((p, i) => {
-        const Tag = p.url ? 'a' : 'div';
-        const linkProps = p.url ? { href: p.url, target: '_blank', rel: 'noopener noreferrer' } : {};
-        return (
-          <Tag
-            {...linkProps}
-            class={`group block ${spanPorTipo[p.tipo]}`}
-            data-categorias={p.categorias.join(',')}
-            data-reveal
-            data-reveal-delay={String((i % 3) + 1)}
-          >
-            <div class={`overflow-hidden rounded-2xl bg-white/10 ${p.tipo === 'web' ? 'aspect-[16/10]' : 'aspect-[4/5]'}`}>
-              {p.tipo === 'video' ? (
-                <video
-                  src={p.video}
-                  poster={p.poster}
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                  data-autoplay
-                  aria-label={`${p.servicio} para ${p.cliente}`}
-                  class="h-full w-full object-cover"
-                ></video>
-              ) : (
-                <img
-                  src={p.img}
-                  alt={`${p.servicio} para ${p.cliente}`}
-                  loading="lazy"
-                  decoding="async"
-                  width={p.tipo === 'web' ? 1600 : 800}
-                  height={p.tipo === 'web' ? 1000 : 1000}
-                  class={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] ${p.tipo === 'web' ? 'object-left-top' : 'object-top'}`}
-                />
-              )}
-            </div>
-            <div class="flex flex-col gap-0.5 pt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 sm:pt-3.5">
-              <h3 class="text-base font-bold sm:text-lg">{p.cliente}</h3>
-              <p class="text-sm text-navy-soft sm:text-right">{p.servicio}</p>
-            </div>
-          </Tag>
-        );
-      })}
+    <div class="grid grid-cols-12 gap-3 sm:gap-5 [grid-auto-flow:dense]">
+      {destacados.map((p, i) => <TrabajoCard p={p} id={`home-${i}`} />)}
     </div>
   </div>
 </section>
-
-<script>
-  const filtros = document.getElementById('filtros-trabajos');
-  const grilla = document.getElementById('grilla-trabajos');
-
-  filtros?.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-filtro]');
-    if (!btn) return;
-
-    const elegido = btn.dataset.filtro;
-
-    filtros.querySelectorAll('button[data-filtro]').forEach((b) => {
-      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-    });
-
-    grilla?.querySelectorAll('[data-categorias]').forEach((card) => {
-      const cats = card.dataset.categorias.split(',');
-      card.hidden = !(elegido === 'Todos' || cats.includes(elegido));
-    });
-  });
-</script>

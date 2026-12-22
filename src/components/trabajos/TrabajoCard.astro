@@ -1,0 +1,231 @@
+---
+// Tarjeta de un trabajo + su ventana de detalle.
+// Se adapta al tipo: web (notebook + celular), reel (celular con video),
+// placas / marca (imágenes apiladas).
+import { imgUrl, imgSrcset } from '../../lib/sanity.js';
+import { waLink } from '../../data/site.js';
+
+const { p, id } = Astro.props;
+
+const cliente = p.cliente?.nombre ?? '';
+const rubro = p.cliente?.rubro ?? '';
+const servicios = p.servicios ?? [];
+const imagenes = p.imagenes ?? [];
+const dialogId = `trabajo-${id}`;
+
+// Ancho en la grilla según el tipo
+// Web = 2/3 de la fila; reel / placas = 1/3 (en desktop arman filas de web + vertical)
+const span = p.tipo === 'web' ? 'col-span-12 lg:col-span-8' : 'col-span-6 lg:col-span-4';
+
+// La captura se desplaza al pasar el mouse solo si es más alta que el marco
+const ratio = (img) => (img?.w && img?.h ? img.h / img.w : 0);
+const scrollDesktop = ratio(p.desktop) > 0.75;
+const scrollMobile = ratio(p.mobile) > 2.3;
+const duracion = (img, base) => `${Math.min(14, Math.max(3, (ratio(img) / base) * 2.5)).toFixed(1)}s`;
+
+const linkTexto = p.url?.includes('instagram.com') ? 'Ver en Instagram' : 'Ver el sitio';
+const portadaAlt = `${p.titulo} para ${cliente}`;
+---
+
+<article
+  class={`group relative flex flex-col rounded-3xl bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.1] sm:p-5 ${span}`}
+  data-servicios={servicios.join(',')}
+  data-rubro={rubro}
+  data-reveal
+>
+  {p.tipo === 'web' && (
+    <div class={`relative flex flex-1 flex-col ${p.mobile ? 'pb-[10%] pr-[8%]' : ''}`}>
+      <div class="flex flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,.7)]">
+        <div class="flex gap-1.5 bg-[#e9e6df] px-3 py-2" aria-hidden="true">
+          <span class="h-2 w-2 rounded-full bg-magenta"></span>
+          <span class="h-2 w-2 rounded-full bg-cyan"></span>
+          <span class="h-2 w-2 rounded-full bg-navy"></span>
+        </div>
+        <!-- En desktop el marco crece hasta igualar la altura de la tarjeta vecina -->
+        <div class="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[380px] lg:flex-1">
+          <img
+            src={imgUrl(p.desktop, { w: 900 })}
+            srcset={imgSrcset(p.desktop, { w: 900 })}
+            sizes="(min-width: 1024px) 760px, 92vw"
+            alt={`Versión desktop: ${portadaAlt}`}
+            loading="lazy"
+            decoding="async"
+            class={`scroll-shot absolute inset-0 h-full w-full object-cover object-top ${scrollDesktop ? 'puede-scroll' : ''}`}
+            style={`--dur:${duracion(p.desktop, 0.625)}`}
+          />
+        </div>
+      </div>
+      {p.mobile && (
+        <div class="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[16px] border-[4px] border-ink bg-ink shadow-[0_18px_30px_-12px_rgba(0,0,0,.8)] sm:rounded-[20px] sm:border-[5px]">
+          <div class="aspect-[9/19] overflow-hidden">
+            <img
+              src={imgUrl(p.mobile, { w: 260 })}
+              srcset={imgSrcset(p.mobile, { w: 260 })}
+              sizes="140px"
+              alt={`Versión mobile: ${portadaAlt}`}
+              loading="lazy"
+              decoding="async"
+              class={`scroll-shot h-full w-full object-cover object-top ${scrollMobile ? 'puede-scroll' : ''}`}
+              style={`--dur:${duracion(p.mobile, 2.1)}`}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  )}
+
+  {p.tipo === 'reel' && (
+    <div class="flex justify-center rounded-2xl bg-cyan px-4 py-6 sm:py-8">
+      <div class="relative w-[min(210px,78%)] overflow-hidden rounded-[26px] border-[7px] border-ink bg-ink shadow-[0_24px_40px_-20px_rgba(11,11,15,.7)]">
+        <video
+          class="block aspect-[9/16] w-full object-cover"
+          src={p.video}
+          poster={imgUrl(p.poster, { w: 420 })}
+          muted
+          loop
+          playsinline
+          preload="none"
+          data-autoplay
+          aria-label={portadaAlt}
+        ></video>
+        <button
+          type="button"
+          data-sonido
+          aria-pressed="false"
+          aria-label="Activar sonido"
+          class="absolute bottom-2.5 right-2.5 z-[2] grid h-9 w-9 place-items-center rounded-full bg-ink/75 text-white backdrop-blur"
+        >
+          <svg class="icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+          <svg class="icon-on hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+        </button>
+      </div>
+    </div>
+  )}
+
+  {(p.tipo === 'placas' || p.tipo === 'marca') && imagenes[0] && (
+    <div class="relative aspect-[4/5]">
+      {imagenes[1] && (
+        <img
+          src={imgUrl(imagenes[1], { w: 420, h: 525 })}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full scale-[0.94] rotate-3 rounded-2xl object-cover object-top opacity-80 transition-transform duration-500 group-hover:translate-x-3 group-hover:rotate-6"
+        />
+      )}
+      <img
+        src={imgUrl(imagenes[0], { w: 420, h: 525 })}
+        srcset={imgSrcset(imagenes[0], { w: 420, h: 525 })}
+        sizes="(min-width: 1024px) 380px, 46vw"
+        alt={imagenes[0].alt || portadaAlt}
+        loading="lazy"
+        decoding="async"
+        class="relative h-full w-full rounded-2xl object-cover object-top shadow-[0_18px_30px_-20px_rgba(0,0,0,.8)] transition-transform duration-500 group-hover:-rotate-2"
+      />
+      {imagenes.length > 1 && (
+        <span class="kicker absolute right-2.5 top-2.5 rounded-full bg-ink/80 px-2.5 py-1 text-[10px] text-white">+{imagenes.length - 1}</span>
+      )}
+    </div>
+  )}
+
+  <div class="mt-4 flex items-start justify-between gap-3 px-1">
+    <div class="min-w-0">
+      <h3 class="line-clamp-2 text-base font-bold leading-tight sm:text-lg">{cliente}</h3>
+      <p class="text-sm leading-snug text-navy-soft">{p.titulo}</p>
+    </div>
+    <span class="hidden shrink-0 rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold transition-colors group-hover:border-white group-hover:bg-white group-hover:text-navy sm:inline-block">
+      Ver +
+    </span>
+  </div>
+
+  <!-- Toda la tarjeta abre el detalle -->
+  <button
+    type="button"
+    data-dialog-open={dialogId}
+    aria-label={`Ver detalle: ${portadaAlt}`}
+    class="absolute inset-0 z-[1] rounded-3xl"
+  ></button>
+</article>
+
+<!-- Ventana de detalle -->
+<dialog id={dialogId} class="modal m-auto w-[min(1100px,94vw)] rounded-3xl bg-paper p-0 text-ink backdrop:bg-ink/75 backdrop:backdrop-blur-sm" aria-label={portadaAlt}>
+  <div class="flex max-h-[90vh] flex-col">
+    <header class="flex items-start justify-between gap-4 border-b border-ink/10 px-5 py-4 sm:px-7">
+      <div>
+        <p class="kicker text-navy">{rubro}</p>
+        <h3 class="mt-1 text-2xl font-black tracking-tight sm:text-3xl">{cliente}</h3>
+        <p class="text-muted">{p.titulo}</p>
+      </div>
+      <button type="button" data-dialog-close aria-label="Cerrar" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-paper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="grid gap-7 overflow-y-auto p-5 sm:p-7 lg:grid-cols-[1fr_300px]">
+      <div class="min-w-0">
+        {p.tipo === 'web' && (
+          <div class={`grid gap-4 ${p.mobile ? 'sm:grid-cols-[1fr_200px]' : ''}`}>
+            <div class="max-h-[62vh] overflow-y-auto rounded-xl border border-ink/10 bg-white">
+              <img src={imgUrl(p.desktop, { w: 1200 })} alt={`Versión desktop: ${portadaAlt}`} loading="lazy" class="block w-full" />
+            </div>
+            {p.mobile && (
+              <div class="max-h-[62vh] overflow-y-auto rounded-[22px] border-[5px] border-ink bg-white">
+                <img src={imgUrl(p.mobile, { w: 400 })} alt={`Versión mobile: ${portadaAlt}`} loading="lazy" class="block w-full" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {p.tipo === 'reel' && (
+          <video
+            src={p.video}
+            poster={imgUrl(p.poster, { w: 720 })}
+            controls
+            playsinline
+            preload="none"
+            class="mx-auto block max-h-[70vh] w-auto max-w-full rounded-2xl bg-ink"
+          ></video>
+        )}
+
+        {(p.tipo === 'placas' || p.tipo === 'marca') && (
+          <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+            {imagenes.map((im, i) => (
+              <img
+                src={imgUrl(im, { w: 900 })}
+                alt={im.alt || `${portadaAlt} (${i + 1})`}
+                loading="lazy"
+                class="h-[58vh] w-auto max-w-[85%] shrink-0 snap-center rounded-2xl object-contain sm:max-w-none"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside class="flex flex-col gap-5">
+        {servicios.length > 0 && (
+          <ul class="flex flex-wrap gap-1.5" aria-label="Servicios">
+            {servicios.map((s) => (
+              <li class="rounded-full bg-mist px-3 py-1 text-[13px] font-semibold">{s}</li>
+            ))}
+          </ul>
+        )}
+        {p.descripcion && <p class="text-[17px] leading-relaxed">{p.descripcion}</p>}
+        <div class="mt-auto flex flex-col gap-2.5">
+          {p.url && (
+            <a href={p.url} target="_blank" rel="noopener noreferrer" class="rounded-full border-2 border-ink px-5 py-3 text-center font-bold transition-colors hover:bg-ink hover:text-paper">
+              {linkTexto} ↗
+            </a>
+          )}
+          <a
+            href={waLink(`Hola Media Design! Vi el trabajo para ${cliente} y quiero algo así para mi negocio.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full bg-ink px-5 py-3.5 text-center font-bold text-paper"
+          >
+            Quiero algo así
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</dialog>

@@ -36,9 +36,27 @@ import { SITE, waLink } from '../../data/site.js';
             {SITE.instagramHandle}
           </a>
         </li>
+        <li>
+          <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 text-lg font-bold hover:underline">
+            <span class="grid h-11 w-11 place-items-center rounded-full bg-ink text-cyan" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z" /></svg>
+            </span>
+            Facebook
+          </a>
+        </li>
+        {SITE.email && (
+          <li>
+            <a href={`mailto:${SITE.email}`} class="inline-flex items-center gap-3 text-lg font-bold hover:underline">
+              <span class="grid h-11 w-11 place-items-center rounded-full bg-ink text-magenta" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+              </span>
+              {SITE.email}
+            </a>
+          </li>
+        )}
       </ul>
 
-      <p class="mt-6 text-sm text-muted">{SITE.horario} (GMT-3)</p>
+      <p class="mt-6 text-sm text-muted">{SITE.horario} (GMT-3) · {SITE.city}</p>
     </div>
 
     <div data-reveal data-reveal-delay="2">

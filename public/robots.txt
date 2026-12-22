@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://media-design-ar.vercel.app/sitemap.xml
+Sitemap: https://www.mediadesign.com.ar/sitemap.xml

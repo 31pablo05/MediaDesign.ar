@@ -2,34 +2,75 @@
 import '../styles/global.css';
 import { SITE } from '../data/site.js';
 
+// title: título completo de la pestaña (ya incluye "Media Design").
+// noindex: para páginas que Google no tiene que mostrar (ej. 404).
 const {
   title,
-  description,
+  description = SITE.description,
   ogImage = '/og-media-design.jpg',
+  noindex = false,
 } = Astro.props;
 
 const siteUrl = SITE.url.replace(/\/$/, '');
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
-const canonical = `${siteUrl}${Astro.url.pathname}`;
+// Sin barra final (igual que el sitemap), salvo la home
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = `${siteUrl}${path}`;
+const analytics = import.meta.env.PROD && import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
+const sameAs = [SITE.instagram, SITE.facebook, SITE.googleBusiness].filter(Boolean);
 
-// Datos estructurados para Google (negocio local)
+// Datos estructurados para Google: el negocio local + el sitio.
+// Tienen que decir lo mismo que la ficha de Google (nombre, teléfono, ciudad, horario).
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  name: SITE.name,
-  description,
-  url: siteUrl,
-  image: ogImageUrl,
-  logo: `${siteUrl}/logo-media-design.png`,
-  telephone: `+${SITE.whatsapp}`,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Trelew',
-    addressRegion: 'Chubut',
-    addressCountry: 'AR',
-  },
-  areaServed: 'Argentina',
-  sameAs: [SITE.instagram],
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${siteUrl}/#negocio`,
+      name: SITE.name,
+      alternateName: `${SITE.name} · ${SITE.tagline}`,
+      description: SITE.description,
+      url: `${siteUrl}/`,
+      image: ogImageUrl,
+      logo: `${siteUrl}/logo-media-design.png`,
+      telephone: SITE.telefonoIntl,
+      ...(SITE.email && { email: SITE.email }),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: SITE.locality,
+        addressRegion: SITE.region,
+        addressCountry: 'AR',
+      },
+      areaServed: [
+        ...SITE.areas.map((name) => ({ '@type': 'City', name })),
+        { '@type': 'Country', name: 'Argentina' },
+      ],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: SITE.horarioSchema.dias,
+          opens: SITE.horarioSchema.abre,
+          closes: SITE.horarioSchema.cierra,
+        },
+      ],
+      knowsAbout: ['Diseño web', 'Desarrollo web', 'Gestión de redes sociales', 'Fotografía', 'Producción de video', 'Branding', 'Diseño gráfico'],
+      founder: SITE.fundadores.map((f) => ({
+        '@type': 'Person',
+        name: f.name,
+        jobTitle: f.jobTitle,
+        ...(f.sameAs.length && { sameAs: f.sameAs }),
+      })),
+      sameAs,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#web`,
+      name: SITE.name,
+      url: `${siteUrl}/`,
+      inLanguage: 'es-AR',
+      publisher: { '@id': `${siteUrl}/#negocio` },
+    },
+  ],
 };
 ---
 
@@ -38,10 +79,10 @@ const schema = {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title} | Estudio Digital Integral</title>
+  <title>{title}</title>
   <meta name="description" content={description}>
   <meta name="theme-color" content="#f4f2ed">
-  <link rel="canonical" href={canonical}>
+  {noindex ? <meta name="robots" content="noindex, follow"> : <link rel="canonical" href={canonical}>}
 
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -54,18 +95,22 @@ const schema = {
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:url" content={canonical}>
-  <meta property="og:site_name" content="Media Design">
-  <meta property="og:title" content={`${title} | Estudio Digital Integral`}>
+  <meta property="og:site_name" content={SITE.name}>
+  <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={ogImageUrl}>
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content={`${title} | Estudio Digital Integral`}>
+  <meta name="twitter:title" content={title}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={ogImageUrl}>
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  {/* Vercel Web Analytics: activalo en Vercel → Analytics y cargá PUBLIC_VERCEL_ANALYTICS=1 */}
+  {analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+  <slot name="head" />
 </head>
 <body class="bg-paper text-ink font-sans">
   <slot />
@@ -124,8 +169,52 @@ const schema = {
       });
     }
 
+    // Ventanas de detalle: abrir, cerrar, cerrar tocando afuera, pausar videos al cerrar
+    function initDialogs() {
+      document.addEventListener('click', (e) => {
+        const abrir = e.target.closest('[data-dialog-open]');
+        if (abrir) {
+          const dialog = document.getElementById(abrir.dataset.dialogOpen);
+          if (dialog && !dialog.open) dialog.showModal();
+          return;
+        }
+        const cerrar = e.target.closest('[data-dialog-close]');
+        if (cerrar) {
+          cerrar.closest('dialog')?.close();
+          return;
+        }
+        if (e.target instanceof HTMLDialogElement && e.target.open) {
+          e.target.close();
+        }
+      });
+
+      document.querySelectorAll('dialog').forEach((dialog) => {
+        dialog.addEventListener('close', () => {
+          dialog.querySelectorAll('video').forEach((v) => v.pause());
+        });
+      });
+    }
+
+    // Botón de sonido de los reels
+    function initSonido() {
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sonido]');
+        if (!btn) return;
+        const video = btn.parentElement.querySelector('video');
+        if (!video) return;
+        video.muted = !video.muted;
+        if (!video.muted) video.play().catch(() => {});
+        btn.setAttribute('aria-pressed', String(!video.muted));
+        btn.setAttribute('aria-label', video.muted ? 'Activar sonido' : 'Silenciar');
+        btn.querySelector('.icon-off')?.classList.toggle('hidden', !video.muted);
+        btn.querySelector('.icon-on')?.classList.toggle('hidden', video.muted);
+      });
+    }
+
     initScrollReveal();
     initAutoplayVideos();
+    initDialogs();
+    initSonido();
   </script>
 </body>
 </html>

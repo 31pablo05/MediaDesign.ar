@@ -1,31 +1,40 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/layout/Header.jsx';
+import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Hero from '../components/sections/Hero.astro';
 import Services from '../components/sections/Services.astro';
+import Problemas from '../components/sections/Problemas.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import Portfolio from '../components/sections/Portfolio.astro';
+import Testimonios from '../components/sections/Testimonios.astro';
 import About from '../components/sections/About.astro';
 import Starter from '../components/sections/Starter.astro';
+import Preguntas from '../components/sections/Preguntas.astro';
 import Contact from '../components/sections/Contact.astro';
 import WhatsAppFloat from '../components/ui/WhatsAppFloat.astro';
+import { getNav } from '../lib/content.js';
+
+const nav = await getNav();
 ---
 
 <Layout
-  title="Media Design"
-  description="Estudio digital integral en Trelew, Patagonia. Gestión de redes, fotos y reels, branding y desarrollo web hechos por el mismo equipo."
+  title="Media Design | Diseño web, redes y contenido en Trelew"
+  description="Estudio digital integral en Trelew, Chubut. Diseño y desarrollo web, gestión de redes, fotos y reels y branding hechos por el mismo equipo."
 >
-  <Header client:load />
+  <Header nav={nav} />
   <main>
     <Hero />
     <Services />
+    <Problemas />
     <Marquee />
     <Portfolio />
+    <Testimonios />
     <About />
     <Starter />
+    <Preguntas />
     <Contact />
   </main>
-  <Footer />
+  <Footer nav={nav} />
   <WhatsAppFloat />
 </Layout>

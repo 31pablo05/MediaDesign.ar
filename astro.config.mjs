@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://mediadesign.ar',
+  // Tiene que coincidir con SITE.url (src/data/site.js)
+  site: 'https://www.mediadesign.com.ar',
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()]

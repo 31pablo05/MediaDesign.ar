@@ -1,0 +1,81 @@
+---
+// Renderiza el texto de las notas del blog (Portable Text de Sanity) sin librerías.
+// Soporta: párrafos, subtítulos (h2/h3), citas, listas, negrita, cursiva, links e imágenes.
+import { imgUrl } from '../../lib/sanity.js';
+
+const { value = [] } = Astro.props;
+
+const esc = (t = '') => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function spans(block) {
+  const defs = Object.fromEntries((block.markDefs ?? []).map((d) => [d._key, d]));
+  return (block.children ?? [])
+    .map((child) => {
+      let html = esc(child.text).replace(/\n/g, '<br>');
+      for (const mark of child.marks ?? []) {
+        if (mark === 'strong') html = `<strong>${html}</strong>`;
+        else if (mark === 'em') html = `<em>${html}</em>`;
+        else if (defs[mark]?._type === 'link' && defs[mark].href) {
+          const href = esc(defs[mark].href);
+          const externo = /^https?:/.test(defs[mark].href);
+          html = `<a href="${href}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ''}>${html}</a>`;
+        }
+      }
+      return html;
+    })
+    .join('');
+}
+
+// Agrupa los ítems de lista consecutivos en <ul>/<ol>
+const nodos = [];
+for (const block of value) {
+  if (block._type === 'block' && block.listItem) {
+    const ultimo = nodos[nodos.length - 1];
+    if (ultimo?.tipo === 'lista' && ultimo.estilo === block.listItem) ultimo.items.push(block);
+    else nodos.push({ tipo: 'lista', estilo: block.listItem, items: [block] });
+  } else {
+    nodos.push({ tipo: block._type, block });
+  }
+}
+---
+
+<div class="prosa">
+  {nodos.map((n) => {
+    if (n.tipo === 'lista') {
+      const items = n.items.map((b) => `<li>${spans(b)}</li>`).join('');
+      return n.estilo === 'number' ? <ol set:html={items} /> : <ul set:html={items} />;
+    }
+    if (n.tipo === 'image') {
+      return (
+        <figure>
+          <img src={imgUrl(n.block, { w: 1400 })} alt={n.block.alt || ''} loading="lazy" decoding="async" />
+          {n.block.epigrafe && <figcaption>{n.block.epigrafe}</figcaption>}
+        </figure>
+      );
+    }
+    if (n.tipo === 'block') {
+      const html = spans(n.block);
+      switch (n.block.style) {
+        case 'h2': return <h2 set:html={html} />;
+        case 'h3': return <h3 set:html={html} />;
+        case 'blockquote': return <blockquote set:html={html} />;
+        default: return html ? <p set:html={html} /> : null;
+      }
+    }
+    return null;
+  })}
+</div>
+
+<style>
+  .prosa { font-size: 1.125rem; line-height: 1.75; color: var(--color-ink); }
+  .prosa > :global(*:not(:first-child)) { margin-top: 1.25em; }
+  .prosa :global(h2) { margin-top: 2em; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
+  .prosa :global(h3) { margin-top: 1.6em; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+  .prosa :global(a) { color: var(--color-navy); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .prosa :global(ul) { list-style: disc; padding-left: 1.4em; }
+  .prosa :global(ol) { list-style: decimal; padding-left: 1.4em; }
+  .prosa :global(li + li) { margin-top: 0.4em; }
+  .prosa :global(blockquote) { border-radius: 1.25rem; background: var(--color-mist); padding: 1.25rem 1.5rem; font-size: 1.3rem; font-weight: 700; line-height: 1.4; }
+  .prosa :global(figure img) { width: 100%; border-radius: 1.25rem; }
+  .prosa :global(figcaption) { margin-top: 0.6rem; font-size: 0.9rem; color: var(--color-muted); }
+</style>

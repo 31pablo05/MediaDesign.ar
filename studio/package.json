@@ -1,0 +1,19 @@
+{
+  "name": "mediadesign-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "@sanity/locale-es-es": "^1.2.39",
+    "@sanity/vision": "^6.25.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "sanity": "^6.25.0",
+    "styled-components": "^6.1.15"
+  }
+}

@@ -1,5 +1,9 @@
 ---
-import { STARTER, waLink } from '../../data/site.js';
+import { waLink } from '../../data/site.js';
+import { getAjustes } from '../../lib/content.js';
+
+// Precio y link se cargan en el panel (Ajustes de la web); si no, usa site.js
+const STARTER = await getAjustes();
 
 const incluye = [
   '2 flyers diseñados para historias de Instagram por mes',

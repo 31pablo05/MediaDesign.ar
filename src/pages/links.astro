@@ -1,0 +1,48 @@
+---
+// /links — página para la bio de Instagram (reemplaza a Linktree).
+import Layout from '../layouts/Layout.astro';
+import { SITE, waLink } from '../data/site.js';
+import { getPosts, MIN_NOTAS_BLOG } from '../lib/content.js';
+
+const posts = await getPosts();
+const ultimaNota = posts[0];
+
+const links = [
+  { texto: 'Escribinos por WhatsApp', href: waLink('Hola Media Design! Vengo de Instagram y quiero consultar.'), estilo: 'bg-ink text-paper', externo: true },
+  { texto: 'Ver nuestros trabajos', href: '/trabajos', estilo: 'bg-cyan text-ink' },
+  { texto: 'Plan Starter para emprendedores', href: '/#starter', estilo: 'bg-magenta text-ink' },
+  { texto: 'Qué hacemos', href: '/#servicios', estilo: 'bg-white text-ink' },
+  ...(posts.length >= MIN_NOTAS_BLOG && ultimaNota
+    ? [{ texto: `Blog: ${ultimaNota.titulo}`, href: `/blog/${ultimaNota.slug}`, estilo: 'bg-white text-ink' }]
+    : []),
+  { texto: 'Visitar la web completa', href: '/', estilo: 'border-2 border-ink text-ink' },
+];
+---
+
+<Layout title="Links | Media Design" noindex description="Todos los links de Media Design: WhatsApp, trabajos, Plan Starter y más.">
+  <main class="mx-auto flex min-h-screen max-w-[480px] flex-col items-center px-5 py-14 text-center">
+    <img src="/logo-media-design.png" alt="Media Design — Estudio Digital Integral" width="414" height="182" class="h-20 w-auto" />
+    <p class="kicker mt-6 rounded-full bg-ink px-4 py-2 text-paper">Estudio digital integral · Trelew</p>
+    <h1 class="mt-6 text-4xl font-black leading-none tracking-[-0.04em]">
+      Redes, contenido, marca y <span class="glitch">web.</span>
+    </h1>
+
+    <nav class="mt-10 flex w-full flex-col gap-3" aria-label="Links de Media Design">
+      {links.map((l) => (
+        <a
+          href={l.href}
+          {...(l.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          class={`rounded-2xl px-6 py-4 text-lg font-bold transition-transform hover:-translate-y-0.5 ${l.estilo}`}
+        >
+          {l.texto}
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-10 flex gap-5 font-bold">
+      <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{SITE.instagramHandle}</a>
+      <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">Facebook</a>
+    </div>
+    <p class="mt-2 text-sm text-muted">{SITE.horario}</p>
+  </main>
+</Layout>
