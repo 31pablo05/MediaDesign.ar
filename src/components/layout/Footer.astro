@@ -21,21 +21,21 @@ const year = new Date().getFullYear();
         </p>
       </div>
 
-      <nav aria-label="Navegación del pie" class="flex flex-col gap-3">
-        <p class="kicker text-cyan">Navegación</p>
+      <nav aria-label="Navegación del pie" class="flex flex-col">
+        <p class="kicker mb-1 text-cyan">Navegación</p>
         {nav.map((l) => (
-          <a href={l.href} class="text-paper/85 hover:text-paper">{l.name}</a>
+          <a href={l.href} class="py-2 text-paper/85 hover:text-paper">{l.name}</a>
         ))}
-        <a href="/#contacto" class="text-paper/85 hover:text-paper">Contacto</a>
+        <a href="/#contacto" class="py-2 text-paper/85 hover:text-paper">Contacto</a>
       </nav>
 
-      <div class="flex flex-col gap-3">
-        <p class="kicker text-magenta">Hablemos</p>
-        <a href={waLink()} target="_blank" rel="noopener noreferrer" class="text-paper/85 hover:text-paper">WhatsApp {SITE.whatsappLabel}</a>
-        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="text-paper/85 hover:text-paper">Instagram {SITE.instagramHandle}</a>
-        <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="text-paper/85 hover:text-paper">Facebook {SITE.name}</a>
-        {SITE.email && <a href={`mailto:${SITE.email}`} class="text-paper/85 hover:text-paper">{SITE.email}</a>}
-        <span class="text-paper/60">{SITE.horario}</span>
+      <div class="flex flex-col">
+        <p class="kicker mb-1 text-magenta">Hablemos</p>
+        <a href={waLink()} target="_blank" rel="noopener noreferrer" class="py-2 text-paper/85 hover:text-paper">WhatsApp {SITE.whatsappLabel}</a>
+        <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" class="py-2 text-paper/85 hover:text-paper">Instagram {SITE.instagramHandle}</a>
+        <a href={SITE.facebook} target="_blank" rel="noopener noreferrer" class="py-2 text-paper/85 hover:text-paper">Facebook {SITE.name}</a>
+        {SITE.email && <a href={`mailto:${SITE.email}`} class="py-2 text-paper/85 hover:text-paper">{SITE.email}</a>}
+        <span class="py-2 text-paper/60">{SITE.horario}</span>
       </div>
     </div>
 

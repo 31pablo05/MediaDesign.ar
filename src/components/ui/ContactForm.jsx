@@ -17,7 +17,7 @@ const SERVICIOS = [
 const inicial = { nombre: '', email: '', servicio: SERVICIOS[0], mensaje: '' };
 
 const fieldClass =
-  'w-full rounded-xl border-2 border-ink/15 bg-paper px-4 py-3.5 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy';
+  'w-full rounded-xl border-2 border-ink/15 bg-paper px-4 py-3.5 text-base font-medium text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-navy';
 
 export default function ContactForm() {
   const [form, setForm] = useState(inicial);
@@ -125,7 +125,7 @@ export default function ContactForm() {
           name="servicio"
           value={form.servicio}
           onChange={(e) => handleChange('servicio', e.target.value)}
-          className={fieldClass}
+          className={`${fieldClass} appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%230b0b0f'%20stroke-width='2.5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='m6%209%206%206%206-6'/%3E%3C/svg%3E")] bg-[length:20px] bg-[position:right_14px_center] bg-no-repeat pr-11`}
         >
           {SERVICIOS.map((s) => (
             <option key={s} value={s}>{s}</option>

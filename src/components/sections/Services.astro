@@ -16,17 +16,17 @@ const abanico = [
 ];
 ---
 
-<section id="servicios" class="mx-auto max-w-[1280px] px-5 pb-24 md:px-8 md:pb-28" aria-labelledby="servicios-titulo">
+<section id="servicios" class="mx-auto max-w-[1280px] px-5 pb-20 md:px-8 md:pb-28" aria-labelledby="servicios-titulo">
   <h2 id="servicios-titulo" class="sr-only">Servicios</h2>
 
-  <div class="grid grid-cols-12 gap-4 md:auto-rows-[290px]">
+  <div class="grid grid-cols-12 gap-4 md:auto-rows-[310px]">
 
     <!-- CONTENIDO: teléfono con reel real -->
     <article
       class="relative group/tile col-span-12 flex min-h-[560px] flex-col items-center justify-between gap-6 rounded-3xl bg-cyan p-6 md:col-span-6 md:row-span-2 md:min-h-0 lg:col-span-4"
       data-reveal
     >
-      <p class="kicker self-start pr-28">Contenido · reels, placas y sesiones</p>
+      <p class="kicker self-start pr-28">Contenido</p>
       <div class="w-[200px] overflow-hidden rounded-[34px] border-[9px] border-ink bg-ink shadow-[0_24px_40px_-20px_rgba(11,11,15,.6)] xl:w-[220px]">
         <video
           class="block aspect-[9/16] w-full object-cover"
@@ -48,7 +48,7 @@ const abanico = [
 
     <!-- WEB: navegador con sitio real -->
     <article
-      class="relative group/tile col-span-12 flex min-h-[320px] flex-col justify-between gap-5 overflow-hidden rounded-3xl bg-mist p-6 pb-0 md:col-span-6 lg:col-span-8"
+      class="relative group/tile col-span-12 flex min-h-[320px] flex-col justify-between gap-5 overflow-hidden md:min-h-0 rounded-3xl bg-mist p-6 pb-0 md:col-span-6 lg:col-span-8"
       data-reveal
       data-reveal-delay="1"
     >
@@ -143,11 +143,15 @@ const abanico = [
 
     <!-- PLACAS -->
     <article
-      class="relative group/tile group col-span-12 grid min-h-[290px] grid-cols-3 gap-3 rounded-3xl bg-mist p-4 lg:col-span-7"
+      class="relative group/tile group col-span-12 flex min-h-[290px] flex-col gap-4 overflow-hidden rounded-3xl bg-mist p-6 pb-0 lg:col-span-7"
       data-reveal
       data-reveal-delay="2"
     >
-      <h3 class="sr-only">Placas para feed e historias</h3>
+      <div class="pr-28">
+        <p class="kicker">Placas</p>
+        <h3 class="mt-2 text-xl font-bold leading-snug">Para el feed y las historias.</h3>
+      </div>
+      <div class="grid min-h-0 flex-1 grid-cols-3 gap-3 sm:gap-4">
       {placas.map((p, i) => (
         <img
           src={p.src}
@@ -156,11 +160,12 @@ const abanico = [
           height="710"
           loading="lazy"
           decoding="async"
-          class={`h-full min-h-[240px] w-full rounded-2xl object-cover object-top shadow-[0_18px_30px_-22px_rgba(11,11,15,.7)] transition-transform duration-500 ease-out ${abanico[i]}`}
+          class={`h-auto w-full rounded-t-2xl md:rounded-2xl shadow-[0_18px_30px_-22px_rgba(11,11,15,.7)] transition-transform duration-500 ease-out ${abanico[i]}`}
         />
       ))}
-    
-      <span class="pointer-events-none absolute right-4 top-4 z-[2] rounded-full border border-ink bg-ink text-paper px-3 py-1.5 text-xs font-bold transition-colors group-hover/tile:bg-paper group-hover/tile:text-ink" aria-hidden="true">Qué incluye +</span>
+      </div>
+
+      <span class="pointer-events-none absolute right-4 top-4 z-[2] rounded-full border border-ink/30 bg-transparent px-3 py-1.5 text-xs font-bold transition-colors group-hover/tile:bg-ink group-hover/tile:text-paper" aria-hidden="true">Qué incluye +</span>
       <button type="button" data-dialog-open="servicio-contenido" aria-label="Ver qué incluye: contenido" class="absolute inset-0 z-[1] rounded-3xl"></button>
     </article>
   </div>

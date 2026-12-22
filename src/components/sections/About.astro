@@ -38,7 +38,7 @@ const equipo = [
 ];
 ---
 
-<section id="estudio" class="mx-auto max-w-[1280px] px-5 py-24 md:px-8 md:py-28" aria-labelledby="estudio-titulo">
+<section id="estudio" class="mx-auto max-w-[1280px] px-5 py-20 md:px-8 md:py-28" aria-labelledby="estudio-titulo">
   <div class="mb-12 grid items-end gap-6 lg:grid-cols-[1.3fr_1fr]" data-reveal>
     <h2 id="estudio-titulo" class="text-[clamp(2.5rem,5.4vw,5rem)] font-black leading-[0.92] tracking-[-0.045em]">
       Las caras detrás <span class="font-grunge font-normal tracking-normal text-navy">del estudio</span>
@@ -103,13 +103,13 @@ const equipo = [
     ))}
 
     <!-- Cómo trabajamos: franja horizontal -->
-    <article class="grid gap-8 rounded-3xl bg-mist p-7 md:col-span-2 md:p-9 lg:col-span-3 lg:grid-cols-[220px_1fr_auto] lg:items-center" data-reveal>
+    <article class="grid gap-8 rounded-3xl bg-mist p-7 md:col-span-2 md:p-9 lg:col-span-3 lg:grid-cols-[1fr_auto] lg:items-end" data-reveal>
       <div>
         <p class="kicker">Cómo trabajamos</p>
         <h3 class="mt-3 text-3xl font-black leading-none tracking-[-0.03em]">De la idea a la publicación.</h3>
       </div>
 
-      <ol class="grid gap-6 sm:grid-cols-3">
+      <ol class="grid gap-6 sm:grid-cols-3 lg:col-span-2 lg:row-start-2 lg:gap-10">
         {pasos.map((p) => (
           <li class="flex gap-4">
             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy font-pixel text-lg font-bold text-cyan" aria-hidden="true">{p.num}</span>

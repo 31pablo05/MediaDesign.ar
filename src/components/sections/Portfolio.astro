@@ -5,9 +5,13 @@ import TrabajoCard from '../trabajos/TrabajoCard.astro';
 import { getDestacados } from '../../lib/content.js';
 
 const destacados = await getDestacados(6);
+
+// En celular las piezas verticales van de a dos: si sobra una, ocupa toda la fila
+const verticales = destacados.filter((p) => p.tipo !== 'web');
+const sola = verticales.length % 2 ? verticales.at(-1) : null;
 ---
 
-<section id="trabajos" class="bg-navy py-24 text-white md:py-28" aria-labelledby="trabajos-titulo">
+<section id="trabajos" class="bg-navy py-20 text-white md:py-28" aria-labelledby="trabajos-titulo">
   <div class="mx-auto max-w-[1280px] px-5 md:px-8">
     <div class="mb-11 flex flex-wrap items-end justify-between gap-6" data-reveal>
       <div>
@@ -22,7 +26,7 @@ const destacados = await getDestacados(6);
     </div>
 
     <div class="grid grid-cols-12 gap-3 sm:gap-5 [grid-auto-flow:dense]">
-      {destacados.map((p, i) => <TrabajoCard p={p} id={`home-${i}`} />)}
+      {destacados.map((p, i) => <TrabajoCard p={p} id={`home-${i}`} solo={p === sola} />)}
     </div>
   </div>
 </section>

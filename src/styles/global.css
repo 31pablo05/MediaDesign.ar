@@ -84,7 +84,15 @@ section[id] {
 :focus-visible {
   outline: 3px solid var(--color-navy);
   outline-offset: 3px;
-  border-radius: 6px;
+}
+
+/* Los títulos van con las letras muy juntas: abrimos un poco los espacios
+   para que no se peguen las palabras, y repartimos parejo los renglones. */
+h1,
+h2,
+h3 {
+  word-spacing: 0.08em;
+  text-wrap: balance;
 }
 
 /* ========================================
@@ -96,12 +104,22 @@ section[id] {
   text-shadow: -0.045em 0 var(--color-cyan), 0.045em 0 var(--color-magenta);
 }
 
-/* Etiqueta pixel (kicker) */
+/* Etiqueta pixel (kicker). La Silkscreen está dibujada en una grilla de 8 px:
+   en compu va a 16 px para que los cuadraditos salgan nítidos. */
 .kicker {
   font-family: var(--font-pixel);
   font-size: 12px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  .kicker {
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    word-spacing: -0.2em;
+  }
 }
 
 /* Marquee de clientes */
@@ -165,6 +183,32 @@ section[id] {
 .group:hover .scroll-shot.puede-scroll {
   object-position: 50% 100%;
   transition: object-position var(--dur, 6s) linear;
+}
+
+/* Grilla de trabajos */
+article[data-tipo][hidden] {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* Una pieza vertical sin pareja ocupa toda la fila, con el texto al lado */
+  .trabajo-solo {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .trabajo-solo > .trabajo-media {
+    flex: 0 0 46%;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Filtro con solo webs: de a dos por fila */
+  .solo-webs > article {
+    grid-column: span 6 / span 6;
+  }
 }
 
 /* Ventanas de detalle (trabajos y servicios) */

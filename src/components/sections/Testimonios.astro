@@ -12,7 +12,7 @@ const fondos = ['bg-cyan', 'bg-magenta', 'bg-mist'];
 const ESTRELLA = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z';
 ---
 
-<section id="opiniones" class="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28" aria-labelledby="opiniones-titulo">
+<section id="opiniones" class="mx-auto max-w-[1280px] px-5 pt-20 md:px-8 md:pt-28" aria-labelledby="opiniones-titulo">
   {hay && (
     <>
       <div class="mb-10" data-reveal>
@@ -59,7 +59,9 @@ const ESTRELLA = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5
 
   <div
     class:list={[
-      'grid items-center gap-10 overflow-hidden rounded-[28px] bg-navy p-6 text-white md:p-12',
+      'grid items-center gap-10 overflow-hidden rounded-[28px] p-6 md:p-12',
+      // Sin opiniones va en cian para no repetir el azul de Trabajos, que está justo arriba
+      hay ? 'bg-navy text-white' : 'bg-cyan text-ink',
       hay ? 'lg:grid-cols-[1fr_auto]' : 'lg:grid-cols-[1.25fr_1fr] lg:gap-16',
     ]}
     data-reveal
@@ -69,21 +71,21 @@ const ESTRELLA = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5
         <h3 class="text-3xl font-black leading-none tracking-[-0.04em] md:text-4xl">¿Trabajaste con nosotros?</h3>
       ) : (
         <>
-          <p class="kicker text-cyan">Opiniones</p>
+          <p class="kicker">Opiniones</p>
           <h2 id="opiniones-titulo" class="mt-4 text-[clamp(2.5rem,5.4vw,5rem)] font-black leading-[0.92] tracking-[-0.045em]">
             ¿Trabajaste con nosotros?
           </h2>
         </>
       )}
-      <p class="mt-5 max-w-[500px] text-lg leading-relaxed text-white/80">
+      <p class={`mt-5 max-w-[500px] text-lg leading-relaxed ${hay ? 'text-white/80' : ''}`}>
         Contá cómo fue tu experiencia. Tu opinión se publica en Google y ayuda a otros negocios a elegir con quién trabajar.
       </p>
     </div>
 
     {/* Lugar vacío para la primera opinión: no es una opinión real */}
     {!hay && (
-      <div class="rotate-2 rounded-3xl border-2 border-dashed border-white/40 p-7 lg:row-span-2">
-        <div class="flex gap-1.5 text-cyan" aria-hidden="true">
+      <div class="rotate-2 rounded-3xl border-2 border-dashed border-ink/50 p-7 lg:row-span-2">
+        <div class="flex gap-1.5" aria-hidden="true">
           {[1, 2, 3, 4, 5].map(() => (
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d={ESTRELLA} /></svg>
           ))}
@@ -97,11 +99,11 @@ const ESTRELLA = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5
         href={GOOGLE_OPINAR}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex w-full items-center justify-center rounded-full bg-magenta px-7 py-4 text-center text-lg font-bold text-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-white sm:w-auto"
+        class={`inline-flex w-full items-center justify-center rounded-full px-7 py-4 text-center text-lg font-bold transition-transform hover:-translate-y-0.5 sm:w-auto ${hay ? 'bg-magenta text-ink focus-visible:outline-white' : 'bg-ink text-paper'}`}
       >
         Dejar mi opinión en Google
       </a>
-      <p class="mt-3 text-sm text-white/70">Se abre en otra pestaña. Necesitás una cuenta de Google.</p>
+      <p class={`mt-3 text-sm ${hay ? 'text-white/70' : ''}`}>Se abre en otra pestaña. Necesitás una cuenta de Google.</p>
     </div>
   </div>
 </section>

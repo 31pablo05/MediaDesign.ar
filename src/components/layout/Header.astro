@@ -132,8 +132,8 @@ import { NAV, waLink } from '../../data/site.js';
       else a.removeAttribute('aria-current');
     });
   }
-  // 'contacto' no está en el menú: cuando se ve, no queda ninguno marcado
-  const ids = [...links.map((a) => a.dataset.navId), 'contacto'];
+  // Estas secciones no están en el menú: cuando se ven, no queda ninguno marcado
+  const ids = [...links.map((a) => a.dataset.navId), 'soluciones', 'marcas', 'opiniones', 'preguntas', 'contacto'];
   const secciones = ids.map((id) => id && document.getElementById(id)).filter(Boolean);
   if (secciones.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(

@@ -5,7 +5,7 @@
 import { imgUrl, imgSrcset } from '../../lib/sanity.js';
 import { waLink } from '../../data/site.js';
 
-const { p, id } = Astro.props;
+const { p, id, solo = false } = Astro.props;
 
 const cliente = p.cliente?.nombre ?? '';
 const rubro = p.cliente?.rubro ?? '';
@@ -19,6 +19,14 @@ const span = p.tipo === 'web' ? 'col-span-12 lg:col-span-8' : 'col-span-6 lg:col
 
 // La captura se desplaza al pasar el mouse solo si es más alta que el marco
 const ratio = (img) => (img?.w && img?.h ? img.h / img.w : 0);
+// Web: el marco sigue a la captura (si es una página entera, muestra la parte de arriba)
+const marcoWeb = Math.max(1.6, ratio(p.desktop) ? 1 / ratio(p.desktop) : 1.6).toFixed(3);
+
+// Placas: las historias se ven enteras (9:16); las del feed van en 4:5
+const esHistoria = ratio(imagenes[0]) > 1.5;
+const marcoPlaca = esHistoria ? '9/16' : '4/5';
+const placa = { w: 420, h: esHistoria ? 747 : 525 };
+
 const scrollDesktop = ratio(p.desktop) > 0.75;
 const scrollMobile = ratio(p.mobile) > 2.3;
 const duracion = (img, base) => `${Math.min(14, Math.max(3, (ratio(img) / base) * 2.5)).toFixed(1)}s`;
@@ -28,25 +36,26 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
 ---
 
 <article
-  class={`group relative flex flex-col rounded-3xl bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.1] sm:p-5 ${span}`}
+  class={`group relative flex flex-col rounded-3xl bg-white/[0.06] p-3 transition-colors hover:bg-white/[0.1] sm:p-5 ${span} ${solo ? 'trabajo-solo' : ''}`}
+  data-tipo={p.tipo}
   data-servicios={servicios.join(',')}
   data-rubro={rubro}
   data-reveal
 >
   {p.tipo === 'web' && (
-    <div class={`relative flex flex-1 flex-col ${p.mobile ? 'pb-[10%] pr-[8%]' : ''}`}>
-      <div class="flex flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,.7)]">
+    <div class={`trabajo-media relative flex flex-1 items-center lg:rounded-2xl lg:bg-navy-soft lg:p-8 ${p.mobile ? 'pb-[10%] pr-[8%] lg:pr-[13%]' : ''}`}>
+      <div class="w-full overflow-hidden rounded-xl bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,.7)]">
         <div class="flex gap-1.5 bg-[#e9e6df] px-3 py-2" aria-hidden="true">
           <span class="h-2 w-2 rounded-full bg-magenta"></span>
           <span class="h-2 w-2 rounded-full bg-cyan"></span>
           <span class="h-2 w-2 rounded-full bg-navy"></span>
         </div>
-        <!-- En desktop el marco crece hasta igualar la altura de la tarjeta vecina -->
-        <div class="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[380px] lg:flex-1">
+        <!-- El marco toma la proporción de la captura: no se corta a los costados -->
+        <div class="relative overflow-hidden" style={`aspect-ratio:${marcoWeb}`}>
           <img
             src={imgUrl(p.desktop, { w: 900 })}
             srcset={imgSrcset(p.desktop, { w: 900 })}
-            sizes="(min-width: 1024px) 760px, 92vw"
+            sizes="(min-width: 1024px) 720px, 92vw"
             alt={`Versión desktop: ${portadaAlt}`}
             loading="lazy"
             decoding="async"
@@ -56,7 +65,7 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
         </div>
       </div>
       {p.mobile && (
-        <div class="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[16px] border-[4px] border-ink bg-ink shadow-[0_18px_30px_-12px_rgba(0,0,0,.8)] sm:rounded-[20px] sm:border-[5px]">
+        <div class="absolute bottom-0 right-0 w-[24%] overflow-hidden rounded-[16px] border-[4px] border-ink bg-ink shadow-[0_18px_30px_-12px_rgba(0,0,0,.8)] sm:rounded-[20px] sm:border-[5px] lg:bottom-5 lg:right-5 lg:w-[19%]">
           <div class="aspect-[9/19] overflow-hidden">
             <img
               src={imgUrl(p.mobile, { w: 260 })}
@@ -75,8 +84,8 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
   )}
 
   {p.tipo === 'reel' && (
-    <div class="flex justify-center rounded-2xl bg-cyan px-4 py-6 sm:py-8">
-      <div class="relative w-[min(210px,78%)] overflow-hidden rounded-[26px] border-[7px] border-ink bg-ink shadow-[0_24px_40px_-20px_rgba(11,11,15,.7)]">
+    <div class="trabajo-media flex flex-1 items-center justify-center rounded-2xl bg-cyan px-3 py-5 sm:py-8">
+      <div class="relative w-[min(210px,88%)] overflow-hidden rounded-[20px] border-[5px] sm:rounded-[26px] sm:border-[7px] border-ink bg-ink shadow-[0_24px_40px_-20px_rgba(11,11,15,.7)]">
         <video
           class="block aspect-[9/16] w-full object-cover"
           src={p.video}
@@ -93,7 +102,7 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
           data-sonido
           aria-pressed="false"
           aria-label="Activar sonido"
-          class="absolute bottom-2.5 right-2.5 z-[2] grid h-9 w-9 place-items-center rounded-full bg-ink/75 text-white backdrop-blur"
+          class="absolute bottom-2.5 right-2.5 z-[2] hidden h-10 w-10 place-items-center sm:grid rounded-full bg-ink/75 text-white backdrop-blur"
         >
           <svg class="icon-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
           <svg class="icon-on hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
@@ -103,32 +112,34 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
   )}
 
   {(p.tipo === 'placas' || p.tipo === 'marca') && imagenes[0] && (
-    <div class="relative aspect-[4/5]">
-      {imagenes[1] && (
+    <div class="trabajo-media flex flex-1 items-center justify-center lg:rounded-2xl lg:bg-magenta lg:py-8">
+      <div class="relative w-full lg:h-[373px] lg:w-auto" style={`aspect-ratio:${marcoPlaca}`}>
+        {imagenes[1] && (
+          <img
+            src={imgUrl(imagenes[1], placa)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 h-full w-full scale-[0.94] rotate-3 rounded-2xl object-cover object-top opacity-80 transition-transform duration-500 group-hover:translate-x-3 group-hover:rotate-6"
+          />
+        )}
         <img
-          src={imgUrl(imagenes[1], { w: 420, h: 525 })}
-          alt=""
+          src={imgUrl(imagenes[0], placa)}
+          srcset={imgSrcset(imagenes[0], placa)}
+          sizes="(min-width: 1024px) 300px, 46vw"
+          alt={imagenes[0].alt || portadaAlt}
           loading="lazy"
           decoding="async"
-          class="absolute inset-0 h-full w-full scale-[0.94] rotate-3 rounded-2xl object-cover object-top opacity-80 transition-transform duration-500 group-hover:translate-x-3 group-hover:rotate-6"
+          class="absolute inset-0 h-full w-full rounded-2xl object-cover object-top shadow-[0_18px_30px_-20px_rgba(0,0,0,.8)] transition-transform duration-500 group-hover:-rotate-2"
         />
-      )}
-      <img
-        src={imgUrl(imagenes[0], { w: 420, h: 525 })}
-        srcset={imgSrcset(imagenes[0], { w: 420, h: 525 })}
-        sizes="(min-width: 1024px) 380px, 46vw"
-        alt={imagenes[0].alt || portadaAlt}
-        loading="lazy"
-        decoding="async"
-        class="relative h-full w-full rounded-2xl object-cover object-top shadow-[0_18px_30px_-20px_rgba(0,0,0,.8)] transition-transform duration-500 group-hover:-rotate-2"
-      />
-      {imagenes.length > 1 && (
-        <span class="kicker absolute right-2.5 top-2.5 rounded-full bg-ink/80 px-2.5 py-1 text-[10px] text-white">+{imagenes.length - 1}</span>
-      )}
+        {imagenes.length > 1 && (
+          <span class="absolute right-2.5 top-2.5 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-bold text-white">+{imagenes.length - 1}</span>
+        )}
+      </div>
     </div>
   )}
 
-  <div class="mt-4 flex items-start justify-between gap-3 px-1">
+  <div class="mt-4 flex items-start justify-between gap-3 px-1 [.trabajo-solo_&]:max-lg:flex-1 [.trabajo-solo_&]:max-lg:flex-col">
     <div class="min-w-0">
       <h3 class="line-clamp-2 text-base font-bold leading-tight sm:text-lg">{cliente}</h3>
       <p class="text-sm leading-snug text-navy-soft">{p.titulo}</p>
@@ -188,13 +199,13 @@ const portadaAlt = `${p.titulo} para ${cliente}`;
         )}
 
         {(p.tipo === 'placas' || p.tipo === 'marca') && (
-          <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+          <div class="flex snap-x snap-mandatory items-center justify-center-safe gap-3 overflow-x-auto rounded-2xl bg-mist p-4">
             {imagenes.map((im, i) => (
               <img
                 src={imgUrl(im, { w: 900 })}
                 alt={im.alt || `${portadaAlt} (${i + 1})`}
                 loading="lazy"
-                class="h-[58vh] w-auto max-w-[85%] shrink-0 snap-center rounded-2xl object-contain sm:max-w-none"
+                class="h-auto max-h-[58vh] w-auto max-w-[88%] shrink-0 snap-center rounded-2xl sm:max-w-none"
               />
             ))}
           </div>

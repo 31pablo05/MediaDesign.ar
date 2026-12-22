@@ -9,6 +9,10 @@ import { getProyectos, getNav } from '../lib/content.js';
 const proyectos = await getProyectos();
 const nav = await getNav();
 
+// En celular las piezas verticales van de a dos: si sobra una, ocupa toda la fila
+const verticales = proyectos.filter((p) => p.tipo !== 'web');
+const sola = verticales.length % 2 ? verticales.at(-1) : null;
+
 const servicios = ['Todos', ...new Set(proyectos.flatMap((p) => p.servicios ?? []))];
 const rubros = ['Todos', ...new Set(proyectos.map((p) => p.cliente?.rubro).filter(Boolean))];
 const cuenta = (campo, valor) =>
@@ -32,7 +36,7 @@ const cuenta = (campo, valor) =>
 
       <div class="mt-10 flex flex-col gap-4" id="filtros">
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por servicio">
-          <span class="kicker mr-2 w-20 text-navy-soft">Servicio</span>
+          <span class="kicker mr-2 w-full text-navy-soft sm:w-24">Servicio</span>
           {servicios.map((s, i) => (
             <button
               type="button"
@@ -46,7 +50,7 @@ const cuenta = (campo, valor) =>
         </div>
         {rubros.length > 2 && (
           <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por rubro">
-            <span class="kicker mr-2 w-20 text-navy-soft">Rubro</span>
+            <span class="kicker mr-2 w-full text-navy-soft sm:w-24">Rubro</span>
             {rubros.map((r, i) => (
               <button
                 type="button"
@@ -62,7 +66,7 @@ const cuenta = (campo, valor) =>
       </div>
 
       <div id="grilla" class="mt-10 grid grid-cols-12 gap-3 sm:gap-5 [grid-auto-flow:dense]">
-        {proyectos.map((p, i) => <TrabajoCard p={p} id={`t-${i}`} />)}
+        {proyectos.map((p, i) => <TrabajoCard p={p} id={`t-${i}`} solo={p === sola} />)}
       </div>
 
       <p id="sin-resultados" class="mt-10 hidden text-center text-lg text-navy-soft">
@@ -88,6 +92,13 @@ const cuenta = (campo, valor) =>
       if (!card.hidden) visibles++;
     });
     vacio?.classList.toggle('hidden', visibles > 0);
+
+    // Reacomoda la grilla para que no queden huecos con el filtro puesto
+    const aLaVista = [...cards].filter((c) => !c.hidden);
+    const verticales = aLaVista.filter((c) => c.dataset.tipo !== 'web');
+    cards.forEach((c) => c.classList.remove('trabajo-solo'));
+    if (verticales.length % 2) verticales.at(-1).classList.add('trabajo-solo');
+    document.getElementById('grilla')?.classList.toggle('solo-webs', visibles > 1 && verticales.length === 0);
   }
 
   document.getElementById('filtros')?.addEventListener('click', (e) => {

@@ -18,19 +18,19 @@ const ctaHref = STARTER.mpLink || waLink('Hola! Quiero suscribirme al Plan Start
 const ctaLabel = STARTER.mpLink ? 'Suscribirme por MercadoPago' : 'Quiero el Plan Starter';
 ---
 
-<section id="starter" class="mx-auto max-w-[1280px] px-5 pb-24 md:px-8 md:pb-28" aria-labelledby="starter-titulo">
-  <div class="flex flex-wrap items-center justify-between gap-10 rounded-[28px] bg-navy p-7 text-white md:p-12" data-reveal>
-    <div class="min-w-0 flex-[1_1_460px]">
-      <span class="kicker inline-block rounded-full bg-cyan px-3 py-1.5 text-ink">Plan Starter · para emprendedores</span>
+<section id="starter" class="mx-auto max-w-[1280px] px-5 pb-20 md:px-8 md:pb-28" aria-labelledby="starter-titulo">
+  <div class="grid items-center gap-10 rounded-[28px] bg-navy p-7 text-white md:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]" data-reveal>
+    <div class="min-w-0">
+      <span class="kicker inline-block rounded-2xl bg-cyan px-3 py-1.5 text-ink">Plan Starter · para emprendedores</span>
       <h2 id="starter-titulo" class="mt-5 text-[clamp(2.25rem,4.4vw,3.75rem)] font-black leading-none tracking-[-0.04em]">
-        Empezá <span class="font-grunge font-normal tracking-normal text-cyan">sin excusas.</span>
+        Empezá <span class="font-grunge font-normal tracking-normal text-cyan">sin excusas</span>.
       </h2>
       <p class="mt-5 max-w-[560px] text-lg leading-relaxed text-navy-soft">
         Invertiste todo en tu negocio. La publicidad no puede quedarse afuera. Por eso creamos un plan accesible para que tengas contenido profesional todos los meses — sin complicaciones.
       </p>
     </div>
 
-    <div class="w-full rounded-3xl bg-white p-7 text-ink sm:w-auto sm:min-w-[360px] sm:max-w-[420px]">
+    <div class="w-full rounded-3xl bg-white p-6 text-ink sm:p-7">
       <div class="flex flex-wrap items-baseline gap-1">
         <span class="text-4xl font-black sm:text-5xl tracking-[-0.04em]">${STARTER.precio}</span>
         <span class="font-semibold text-muted">/mes</span>
